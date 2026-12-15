@@ -59,6 +59,7 @@ $$\text{QI} = 100 \times \text{clip}\Big(\text{Prominence} \times \text{Clarity}
 | **3. Interactive HTML Dashboard** | [Live Web App](https://saikiran362.github.io/DataAnalytics_Portfolio/ipl-sponsorship-value-analysis/dashboard/) \| [`dashboard/index.html`](dashboard/index.html) | Zero-dependency interactive browser explorer with live filters, SVG charts, sortable scorecard, and in-browser Deal Simulator |
 | **4. SQLite Analytical Database** | [`sql/ipl_sponsorship.db`](sql/ipl_sponsorship.db) & [`sql/02_nielsen_kpi_queries.sql`](sql/02_nielsen_kpi_queries.sql) | Normalized schema, valuation views, and queries for CPM, CPE, Share-of-Voice, Category Saturation & Playoff Uplift |
 | **5. Python & Jupyter Pipeline** | [`src/`](src/) & [`notebooks/01_ipl_sponsorship_valuation.ipynb`](notebooks/01_ipl_sponsorship_valuation.ipynb) | Reproducible data generation, valuation engine, hypothesis testing, and high-DPI visualizations |
+| **6. Project Guide & Interview Playbook (PDF)** | [`deliverables/IPL_Sponsorship_Project_Guide_and_Interview_Prep.pdf`](deliverables/IPL_Sponsorship_Project_Guide_and_Interview_Prep.pdf) | 9-page consulting walkthrough, methodology breakdown, verified findings & 15 Nielsen Sports interview Q&As |
 
 ---
 
