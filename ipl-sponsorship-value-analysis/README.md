@@ -2,6 +2,8 @@
 
 A **Nielsen Sports–style commercial consulting & analytics project** evaluating **28 IPL sponsorship contracts** across **10 franchises**, **6 inventory asset tiers**, and **74 matches (70 League + 4 Playoffs)** across **Linear TV**, **OTT Streaming**, **Earned Social**, and **Fan Brand Lift**.
 
+🔗 **[Open Live Interactive Dashboard (GitHub Pages)](https://saikiran362.github.io/DataAnalytics_Portfolio/ipl-sponsorship-value-analysis/dashboard/)**
+
 > **Portfolio Note:** Built on a calibrated synthetic benchmark dataset modeled on publicly reported IPL commercial ranges, engineered so every metric reconciles 1:1 across **Python**, **SQLite**, **Excel**, **PowerPoint**, and the **Interactive HTML Dashboard**.
 
 ---
@@ -54,7 +56,7 @@ $$\text{QI} = 100 \times \text{clip}\Big(\text{Prominence} \times \text{Clarity}
 |---|---|---|
 | **1. Formula-Driven Excel Model** | [`deliverables/IPL_Sponsorship_Valuation_Model.xlsx`](deliverables/IPL_Sponsorship_Valuation_Model.xlsx) | 6-tab valuation workbook (`Executive_Summary`, interactive `Scenario_Calculator` with 2-way sensitivity matrix, `Sponsor_Scorecard`, `Asset_Tier_Benchmarks`, `Franchise_Valuation`, `Valuation_Methodology`) |
 | **2. Executive Consulting Deck** | [`deliverables/IPL_Sponsorship_Strategy_Deck.pptx`](deliverables/IPL_Sponsorship_Strategy_Deck.pptx) | 10-slide presentation with Action Titles, SCR framing, statistical evidence, and Brand & Rights Holder commercial roadmaps |
-| **3. Interactive HTML Dashboard** | [`dashboard/index.html`](dashboard/index.html) | Zero-dependency interactive browser explorer with live filters, SVG charts, sortable scorecard, and in-browser Deal Simulator |
+| **3. Interactive HTML Dashboard** | [Live Web App](https://saikiran362.github.io/DataAnalytics_Portfolio/ipl-sponsorship-value-analysis/dashboard/) \| [`dashboard/index.html`](dashboard/index.html) | Zero-dependency interactive browser explorer with live filters, SVG charts, sortable scorecard, and in-browser Deal Simulator |
 | **4. SQLite Analytical Database** | [`sql/ipl_sponsorship.db`](sql/ipl_sponsorship.db) & [`sql/02_nielsen_kpi_queries.sql`](sql/02_nielsen_kpi_queries.sql) | Normalized schema, valuation views, and queries for CPM, CPE, Share-of-Voice, Category Saturation & Playoff Uplift |
 | **5. Python & Jupyter Pipeline** | [`src/`](src/) & [`notebooks/01_ipl_sponsorship_valuation.ipynb`](notebooks/01_ipl_sponsorship_valuation.ipynb) | Reproducible data generation, valuation engine, hypothesis testing, and high-DPI visualizations |
 
