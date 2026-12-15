@@ -1,0 +1,11 @@
+franchise_id,franchise_name,market_tier,home_venue,stadium_capacity,social_followers_m,broadcast_pull_index,made_playoffs
+MI,Mumbai Indians,Legacy Mega-Brand,Wankhede Stadium,33100,44.5,1.32,0
+CSK,Chennai Super Kings,Legacy Mega-Brand,MA Chidambaram Stadium,38000,46.2,1.36,0
+RCB,Royal Challengers Bengaluru,Legacy Mega-Brand,M. Chinnaswamy Stadium,35000,48.0,1.38,1
+KKR,Kolkata Knight Riders,Challenger Contender,Eden Gardens,66000,34.8,1.18,1
+SRH,Sunrisers Hyderabad,Challenger Contender,Rajiv Gandhi Intl. Stadium,39000,25.4,1.12,1
+RR,Rajasthan Royals,Challenger Contender,Sawai Mansingh Stadium,28500,23.1,1.07,1
+GT,Gujarat Titans,Challenger Contender,Narendra Modi Stadium,92000,21.8,1.09,0
+LSG,Lucknow Super Giants,Emerging Value,BRSABV Ekana Stadium,47500,16.5,0.94,0
+DC,Delhi Capitals,Emerging Value,Arun Jaitley Stadium,35200,19.2,0.96,0
+PBKS,Punjab Kings,Emerging Value,Maharaja Yadavindra Singh Stadium,33000,17.4,0.91,0

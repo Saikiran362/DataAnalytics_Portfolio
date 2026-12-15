@@ -1,0 +1,29 @@
+sponsor_id,aided_recall_pct,unaided_recall_pct,brand_favorability_lift_pct,purchase_intent_lift_pct,primary_touchpoint,survey_sample_n
+SP01,60.5,29.8,19.8,12.6,Multi-Platform (TV+OTT+Social),2065
+SP02,57.5,26.3,18.7,10.9,Multi-Platform (TV+OTT+Social),1597
+SP03,42.7,15.8,7.4,5.3,Linear TV & In-Stadia,1992
+SP04,53.1,19.6,15.7,10.8,Linear TV + OTT,1798
+SP05,48.3,22.9,13.5,8.5,Multi-Platform (TV+OTT+Social),2125
+SP06,47.7,17.8,12.2,7.4,Linear TV + OTT,1832
+SP07,67.1,27.0,18.0,12.6,Multi-Platform (TV+OTT+Social),1808
+SP08,54.8,20.2,17.9,13.5,Multi-Platform (TV+OTT+Social),1799
+SP09,44.7,18.6,10.8,7.4,Linear TV + OTT,1673
+SP10,63.2,30.5,19.5,14.5,Multi-Platform (TV+OTT+Social),1981
+SP11,54.8,27.3,14.3,9.9,Multi-Platform (TV+OTT+Social),1850
+SP12,45.1,18.3,11.5,8.0,Linear TV + OTT,1652
+SP13,66.7,24.4,18.4,13.9,Multi-Platform (TV+OTT+Social),1611
+SP14,58.6,26.7,16.6,10.7,OTT & Social,2150
+SP15,47.6,20.9,13.9,8.2,Multi-Platform (TV+OTT+Social),2057
+SP16,64.2,30.1,15.1,11.4,Linear TV + OTT,1424
+SP17,53.0,22.4,11.8,6.9,Linear TV + OTT,1416
+SP18,60.9,28.3,15.7,11.1,OTT & Social,1711
+SP19,51.0,25.2,13.9,9.3,Linear TV + OTT,1641
+SP20,47.0,19.6,11.5,7.7,Multi-Platform (TV+OTT+Social),2045
+SP21,33.9,16.6,9.6,6.4,Linear TV & In-Stadia,2061
+SP22,57.8,27.6,13.2,9.5,Linear TV + OTT,1559
+SP23,37.9,17.6,10.5,7.2,Linear TV & In-Stadia,1999
+SP24,55.8,20.1,15.3,10.8,OTT & Social,1695
+SP25,51.5,23.7,14.4,9.5,Linear TV + OTT,1503
+SP26,50.8,21.2,14.7,8.5,Linear TV + OTT,1888
+SP27,56.0,24.6,18.6,13.8,Linear TV + OTT,1915
+SP28,54.7,21.8,18.9,13.6,Multi-Platform (TV+OTT+Social),1499

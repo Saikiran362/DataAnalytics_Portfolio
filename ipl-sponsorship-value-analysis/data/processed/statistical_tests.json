@@ -1,0 +1,34 @@
+{
+  "playoff_vs_league_emv": {
+    "league_mean_cr": 2.072,
+    "playoff_mean_cr": 4.52,
+    "uplift_pct": 118.2,
+    "welch_t_stat": 3.672,
+    "welch_p_value": 0.0006127,
+    "mann_whitney_p_value": 4.085e-06
+  },
+  "digital_bundle_vs_unbundled": {
+    "bundled_count": 14,
+    "unbundled_count": 14,
+    "bundled_mean_roi": 2.24,
+    "unbundled_mean_roi": 1.32,
+    "roi_welch_t_stat": 2.769,
+    "roi_p_value": 0.00642,
+    "bundled_mean_intent_lift_pct": 11.3,
+    "unbundled_mean_intent_lift_pct": 8.7,
+    "intent_p_value": 0.00207
+  },
+  "category_saturation_vs_recall": {
+    "pearson_r": -0.209,
+    "p_value": 0.2848
+  },
+  "portfolio_totals": {
+    "total_contracts": 28,
+    "total_annual_spend_cr": 606.9,
+    "total_emv_cr": 920.7,
+    "portfolio_roi_multiple": 1.52,
+    "median_roi_multiple": 1.38,
+    "weighted_blended_cpm_inr": 86.5,
+    "weighted_cpe_inr": 78.1
+  }
+}

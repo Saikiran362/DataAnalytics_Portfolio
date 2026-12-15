@@ -1,0 +1,29 @@
+sponsor_id,brand_name,category,franchise_id,asset_id,annual_fee_cr,is_bundled_digital,primary_objective
+SP01,Dream11,Fantasy Gaming,MI,AT01,62.0,1,Mass Acquisition
+SP02,Jio Digital,Telecom & OTT,MI,AT02,24.5,1,Ecosystem Retention
+SP03,Astral Pipes,Building Materials,MI,AT05,11.5,0,B2B & Mass Recall
+SP04,TVS Eurogrip,Auto & EV,CSK,AT01,58.0,0,Pan-India Brand Equity
+SP05,Gulf Oil,Auto & EV,CSK,AT03,14.5,1,Dealer & Fan Loyalty
+SP06,Etihad Airways,Travel & Mobility,CSK,AT02,25.0,0,Premium Awareness
+SP07,Qatar Airways,Travel & Mobility,RCB,AT01,64.0,1,Global Reach
+SP08,Puma India,Apparel & Footwear,RCB,AT03,13.8,1,Youth & Merch Sales
+SP09,KEI Wires,Building Materials,RCB,AT04,7.8,0,Trade Recall
+SP10,My11Circle,Fantasy Gaming,KKR,AT01,34.0,1,User Signups
+SP11,BKT Tires,Auto & EV,KKR,AT02,14.0,1,Global & Rural Recall
+SP12,Lux Cozi,Apparel & Footwear,KKR,AT03,8.2,0,Mass Awareness
+SP13,Campa Cola,FMCG & Beverages,SRH,AT01,29.0,1,Summer Distribution
+SP14,Ather Energy,Auto & EV,SRH,AT06,5.2,1,EV Consideration
+SP15,Bajaj Finserv,Fintech & UPI,SRH,AT03,9.0,1,App Installs
+SP16,Luminous Power,Consumer Tech & E-Comm,RR,AT01,27.5,0,Seasonal Sales
+SP17,Dollar Industries,Apparel & Footwear,RR,AT02,12.2,0,Tier-2 Penetration
+SP18,PhonePe,Fintech & UPI,RR,AT06,4.8,1,UPI Habit Growth
+SP19,Dream11 Gujarat,Fantasy Gaming,GT,AT01,38.0,0,Matchday Engagement
+SP20,Acko Insurance,Fintech & UPI,GT,AT04,6.9,1,Digital Policy Quote
+SP21,BKT Agri,Auto & EV,GT,AT05,9.8,0,Broad Visibility
+SP22,My11Circle LSG,Fantasy Gaming,LSG,AT01,31.0,0,North India Share
+SP23,Greenply,Building Materials,LSG,AT05,8.6,0,Regional Recall
+SP24,Boat Lifestyle,Consumer Tech & E-Comm,LSG,AT06,4.2,1,Gen-Z Engagement
+SP25,Hero FinCorp,Fintech & UPI,DC,AT01,33.5,0,Retail Loan Leads
+SP26,DP World,Travel & Mobility,DC,AT02,16.5,0,Enterprise Presence
+SP27,EbixCash,Fintech & UPI,PBKS,AT01,26.0,0,Brand Visibility
+SP28,Campa Energy,FMCG & Beverages,PBKS,AT03,7.4,1,Youth Sampling
