@@ -1,0 +1,4 @@
+aha_segment,users,paid_users,paid_conv_pct,d30_ret_pct,d90_ret_pct
+1. Not Activated,10415,0,0.0,0.1,0.0
+2. Activated Only (No Invite),3373,271,8.03,4.12,1.52
+3. Activated + Team Invite (Aha!),3412,935,27.4,18.05,7.84

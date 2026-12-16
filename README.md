@@ -1,6 +1,6 @@
 # Data Analytics & Commercial Strategy Portfolio
 
-A curated portfolio of end-to-end data analytics, business intelligence, and commercial consulting case studies spanning **SQL**, **Python**, **Microsoft Excel**, **PowerPoint Storylining**, and **Interactive Web Dashboards**.
+A curated portfolio of end-to-end data analytics, product growth, business intelligence, and commercial consulting case studies spanning **SQL**, **Python**, **Microsoft Excel**, **PowerPoint Storylining**, and **Interactive Web Dashboards**.
 
 ---
 
@@ -21,6 +21,21 @@ A curated portfolio of end-to-end data analytics, business intelligence, and com
 
 ---
 
+### 2. [PulseFlow SaaS — PLG Funnel, Cohort Retention & A/B Experimentation](saas-funnel-retention-ab-test/)
+*Product & Growth Analytics, Messy Telemetry Cleaning, Simpson's Paradox & LTV:CAC Economics*
+
+🔗 **[Launch Live Interactive Dashboard](https://saikiran362.github.io/DataAnalytics_Portfolio/saas-funnel-retention-ab-test/dashboard/)**
+
+- **Business Objective:** Clean **18,095** raw signups & **47,147** raw event logs (removing bots, webhook duplicates, SDK double-fires, and clock-skew artifacts), diagnose PLG onboarding bottlenecks, evaluate **Experiment `EXP-2025-04`** (Guided Onboarding Checklist across **6,262** users), and optimize channel **LTV:CAC** across **$978.4K** Active ARR.
+- **Key Deliverables:**
+  - **Excel LTV:CAC & Rollout Model:** [`PulseFlow_SaaS_Growth_and_AB_Model.xlsx`](saas-funnel-retention-ab-test/deliverables/PulseFlow_SaaS_Growth_and_AB_Model.xlsx) (5 tabs, live formulas, 2-way ARR sensitivity matrix & cohort heatmap)
+  - **Executive Readout Deck:** [`PulseFlow_Growth_and_AB_Readout_Deck.pptx`](saas-funnel-retention-ab-test/deliverables/PulseFlow_Growth_and_AB_Readout_Deck.pptx) (9-slide SCR readout & 90-day roadmap)
+  - **Interactive HTML Dashboard:** [Live Web App](https://saikiran362.github.io/DataAnalytics_Portfolio/saas-funnel-retention-ab-test/dashboard/) | [`dashboard/index.html`](saas-funnel-retention-ab-test/dashboard/index.html) (Funnel filters, Simpson's Paradox toggle, Cohort heatmap & ARR Rollout Simulator)
+  - **SQLite Warehouse & Python Pipeline:** [`sql/`](saas-funnel-retention-ab-test/sql/), [`src/`](saas-funnel-retention-ab-test/src/), and [`notebooks/`](saas-funnel-retention-ab-test/notebooks/)
+- **Key Findings:** `EXP-2025-04` passes SRM ($p = 0.3764$) but reveals **Simpson's Paradox**—Desktop lifts 14-day activation **+9.08 pp** ($p = 5.33 \times 10^{-9}$) and paid conversion **+5.29 pp** (**+$1.21M** projected 12-month ARR), while Mobile Web drops **-3.34 pp** and spikes support tickets **+4.94 pp**; Paid Social burns cash at **0.35x LTV:CAC** vs. **29.28x** for Product-Led Viral.
+
+---
+
 ## Tech Stack Across Portfolio
-- **Analytics & Modeling:** Python (`pandas`, `numpy`, `scipy`, `matplotlib`), SQL (`SQLite` / `DuckDB`), Jupyter
+- **Analytics & Modeling:** Python (`pandas`, `numpy`, `scipy`, `matplotlib`, `seaborn`), SQL (`SQLite` / `DuckDB`), Jupyter
 - **Consulting & BI Deliverables:** Microsoft Excel (`.xlsx` formula models & sensitivity tables), PowerPoint (`.pptx`), Interactive HTML/SVG Dashboards

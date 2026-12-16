@@ -1,0 +1,18 @@
+table,rule,rows_affected,action
+users,Raw rows ingested,18095,Baseline
+users,Duplicate user_id (webhook retries),115,Dropped
+users,Internal QA / bot accounts,780,Filtered out
+users,Missing/unstandardized UTM channels,239,Normalized
+users,Final clean users,17200,Retained
+events,Raw events ingested,47147,Baseline
+events,Orphan / bot user events,3580,Filtered out
+events,Pre-signup clock-skew events,240,Filtered out
+events,SDK double-fire duplicates (<=10s),4200,Deduplicated
+events,Null event device_type backfilled,500,Imputed
+events,Final clean events,39127,Retained
+experiments,Raw assignments ingested,6327,Baseline
+experiments,QA/bot or duplicate assignments,65,Filtered out
+experiments,Final clean assignments,6262,Retained
+subscriptions,Raw billing rows ingested,1248,Baseline
+subscriptions,Negative MRR / refunded ledger anomalies,42,Excluded
+subscriptions,Final clean subscriptions,1206,Retained

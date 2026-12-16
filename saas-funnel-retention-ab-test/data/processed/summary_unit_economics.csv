@@ -1,0 +1,6 @@
+acquisition_channel,signups,paid_customers,paid_conv_pct,cac_per_signup_usd,total_spend_usd,cac_per_paid_usd,avg_mrr_usd,gross_margin_pct,monthly_churn_pct,paid_churn_pct,ltv_usd,ltv_cac_ratio,payback_months,realized_revenue_usd,active_arr_usd
+Product-Led Viral,3482,350,10.05,4.2,14624.4,41.78,83.69,83.0,5.68,17.43,1223.38,29.28,0.6,88168.12,294372.0
+Organic / SEO,5970,477,7.99,8.5,50745.0,106.38,84.64,83.0,6.94,20.96,1012.81,9.52,1.5,123520.37,378756.0
+Paid Search,3721,225,6.05,28.0,104188.0,463.06,83.18,83.1,5.85,17.33,1181.04,2.55,6.7,55028.7,183888.0
+Outbound Sales,1163,100,8.6,62.0,72106.0,721.06,78.1,82.7,4.1,13.0,1574.74,2.18,11.2,23899.72,83556.0
+Paid Social,2864,54,1.89,34.0,97376.0,1803.26,82.52,82.8,10.92,31.48,625.81,0.35,26.4,13180.12,37836.0
