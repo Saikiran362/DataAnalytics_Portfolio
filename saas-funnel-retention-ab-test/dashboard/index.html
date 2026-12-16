@@ -460,14 +460,21 @@
       document.getElementById("cohort-table").innerHTML = html;
 
       // Retention SVG curves
-      const W = 820, H = 240, padL = 48, padR = 160, padT = 20, padB = 34;
+      const W = 860, H = 265, padL = 48, padR = 90, padT = 36, padB = 34;
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const days = [1, 7, 14, 30, 60, 90];
       const xPx = (d) => padL + (d / 90) * plotW;
       const yPx = (v) => padT + plotH - (v / 85) * plotH;
       const colors = ["#e11d48", "#d97706", "#0d9488"];
+      const shortLabels = ["Not Activated", "Activated Only", "Activated + Invite (Aha!)"];
 
-      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; max-width:900px; height:auto;">`;
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; max-width:920px; height:auto;">`;
+      // Top horizontal legend
+      DATA.aha_retention.forEach((seg, idx) => {
+        const lx = padL + idx * 215;
+        svg += `<rect x="${lx}" y="8" width="12" height="12" rx="3" fill="${colors[idx]}"/>`;
+        svg += `<text x="${lx + 18}" y="18" font-size="11.5" font-weight="700" fill="#0f172a">${shortLabels[idx]}</text>`;
+      });
       [0, 20, 40, 60, 80].forEach(t => {
         const y = yPx(t);
         svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
@@ -476,14 +483,15 @@
       days.forEach(d => {
         svg += `<text x="${xPx(d)}" y="${H - 10}" font-size="10.5" fill="#475569" text-anchor="middle">D${d}</text>`;
       });
+      const labelDy = [6, -6, 4];
       DATA.aha_retention.forEach((seg, idx) => {
         const pts = days.map(d => `${xPx(d)},${yPx(seg["d" + d + "_pct"])}`).join(" ");
         svg += `<polyline fill="none" stroke="${colors[idx]}" stroke-width="3" points="${pts}"/>`;
         days.forEach(d => {
           svg += `<circle cx="${xPx(d)}" cy="${yPx(seg["d" + d + "_pct"])}" r="4" fill="${colors[idx]}"/>`;
         });
-        const lastY = yPx(seg["d90_pct"]);
-        svg += `<text x="${xPx(90) + 10}" y="${lastY + 4}" font-size="11" font-weight="700" fill="${colors[idx]}">${seg.aha_segment} (${seg.d90_pct}%)</text>`;
+        const lastY = yPx(seg["d90_pct"]) + labelDy[idx];
+        svg += `<text x="${xPx(90) + 10}" y="${lastY}" font-size="11" font-weight="700" fill="${colors[idx]}">D90: ${seg.d90_pct}%</text>`;
       });
       svg += `</svg>`;
       document.getElementById("ret-svg-wrap").innerHTML = svg;
