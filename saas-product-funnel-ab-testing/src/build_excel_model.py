@@ -1,6 +1,6 @@
-"""Build a formula-driven 5-tab Excel workbook for PulseFlow SaaS Growth & A/B ROI.
+"""Build a formula-driven 5-tab Excel workbook for SaaS Growth & A/B ROI.
 
-Generates deliverables/PulseFlow_SaaS_Growth_and_AB_Model.xlsx with live Excel formulas,
+Generates deliverables/SaaS_Growth_and_AB_Model.xlsx with live Excel formulas,
 blue input cells, a 2-way sensitivity matrix for Desktop A/B rollout ARR impact,
 cohort retention formatting, and channel LTV:CAC unit economics.
 """
@@ -65,7 +65,7 @@ def build_excel_workbook() -> Path:
     ws_exec.views.sheetView[0].showGridLines = True
 
     ws_exec.merge_cells("A1:G1")
-    ws_exec["A1"] = "PulseFlow SaaS — Product Funnel, Cohort Retention & A/B Experiment Readout"
+    ws_exec["A1"] = "SaaS Product Funnel, Cohort Retention & A/B Testing Analysis"
     ws_exec["A1"].font = st["title_font"]
     ws_exec["A1"].fill = st["navy_fill"]
     ws_exec["A1"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
@@ -400,7 +400,7 @@ def build_excel_workbook() -> Path:
     for ws in wb.worksheets:
         _auto_fit(ws)
 
-    out_path = DELIVERABLES_DIR / "PulseFlow_SaaS_Growth_and_AB_Model.xlsx"
+    out_path = DELIVERABLES_DIR / "SaaS_Growth_and_AB_Model.xlsx"
     wb.save(out_path)
     print(f"Saved formula-driven Excel model -> {out_path}")
     return out_path

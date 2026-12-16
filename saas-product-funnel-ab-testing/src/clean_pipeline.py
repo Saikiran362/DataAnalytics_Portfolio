@@ -58,7 +58,7 @@ def run_cleaning_pipeline() -> dict[str, pd.DataFrame]:
 
     # Rule 1b: Remove internal QA / bot / loadtest accounts
     bot_email_mask = users_dedup["email"].str.contains(
-        r"@internal-pulseflow\.test|@botmail\.dev|^qa_bot_|^loadtest\+",
+        r"@internal-qa\.test|@botmail\.dev|^qa_bot_|^loadtest\+",
         case=False,
         na=False,
         regex=True,

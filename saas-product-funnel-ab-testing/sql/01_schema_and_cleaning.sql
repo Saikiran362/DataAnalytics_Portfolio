@@ -1,6 +1,6 @@
 -- =============================================================================
 -- 01_schema_and_cleaning.sql
--- PulseFlow SaaS Product Funnel, Cohort Retention & Experimentation Warehouse
+-- SaaS Product Funnel, Cohort Retention & A/B Testing Analysis Warehouse
 -- Demonstrates SQL-native deduplication, bot filtering, UTM standardization,
 -- session/event ordering with window functions, and analytical mart views.
 -- =============================================================================
@@ -48,7 +48,7 @@ FROM dedup_users
 WHERE rn = 1
   AND COALESCE(is_internal_flag, 0) = 0
   AND user_id NOT LIKE 'USR-QA-%'
-  AND LOWER(email) NOT LIKE '%@internal-pulseflow.test'
+  AND LOWER(email) NOT LIKE '%@internal-qa.test'
   AND LOWER(email) NOT LIKE '%@botmail.dev';
 
 -- 2. Staging View: Deduplicated & Validated Events (removes orphans, clock skew, SDK double-fires)

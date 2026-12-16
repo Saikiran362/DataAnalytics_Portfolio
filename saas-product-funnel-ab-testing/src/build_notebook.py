@@ -17,7 +17,7 @@ def build_notebook() -> Path:
     nb = nbf.v4.new_notebook()
     cells = [
         nbf.v4.new_markdown_cell(
-            "# PulseFlow SaaS — Product Funnel, Cohort Retention & A/B Experimentation\n\n"
+            "# SaaS Product Funnel, Cohort Retention & A/B Testing Analysis\n\n"
             "End-to-end walkthrough of:\n"
             "1. **Messy Telemetry Cleaning & SQL Reconciliation** (`18,095 -> 17,200` clean users; `47,147 -> 39,127` clean events)\n"
             "2. **5-Stage PLG Funnel & Aha-Moment Multiplier** (`team_invite_sent` triples paid conversion)\n"

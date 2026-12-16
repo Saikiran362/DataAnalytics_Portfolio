@@ -1,8 +1,8 @@
-# PulseFlow SaaS — PLG Funnel, Cohort Retention & A/B Experimentation Analytics
+# SaaS Product Funnel, Cohort Retention & A/B Testing Analysis
 
 An end-to-end **Product & Growth Data Analytics case study** analyzing **18,095 raw signups (17,200 clean)**, **47,147 raw telemetry events (39,127 clean)**, **6,262 A/B experiment assignments**, and **1,206 active/churned subscriptions** (`$978,408` Active ARR) across a 5-stage Product-Led Growth (PLG) funnel.
 
-🔗 **[Open Live Interactive Dashboard (GitHub Pages)](https://saikiran362.github.io/DataAnalytics_Portfolio/saas-funnel-retention-ab-test/dashboard/)**
+🔗 **[Open Live Interactive Dashboard (GitHub Pages)](https://saikiran362.github.io/DataAnalytics_Portfolio/saas-product-funnel-ab-testing/dashboard/)**
 
 > **Portfolio Note:** Built on a calibrated synthetic SaaS telemetry & billing dataset intentionally seeded with real-world data bugs (webhook duplicate signups, QA/bot bursts, inconsistent UTM strings, SDK double-fire pings, pre-signup clock skew, and negative refunded ledger rows). Every metric reconciles 1:1 across **Python**, **SQLite**, **Excel**, **PowerPoint**, and the **Interactive HTML Dashboard**.
 
@@ -10,7 +10,7 @@ An end-to-end **Product & Growth Data Analytics case study** analyzing **18,095 
 
 ## Executive Summary (SCR Framework)
 
-- **Situation:** Across Jan–Jun 2025, PulseFlow acquired **17,200** clean PLG signups across 5 acquisition channels, converting **1,206** teams (**7.01%** trial-to-paid) for **$978,408** Active ARR. To unblock onboarding friction, Product ran **Experiment `EXP-2025-04`** (Guided Interactive Onboarding Checklist) on **6,262** signups across Apr–May 2025.
+- **Situation:** Across Jan–Jun 2025, the SaaS platform acquired **17,200** clean PLG signups across 5 acquisition channels, converting **1,206** teams (**7.01%** trial-to-paid) for **$978,408** Active ARR. To unblock onboarding friction, Product ran **Experiment `EXP-2025-04`** (Guided Interactive Onboarding Checklist) on **6,262** signups across Apr–May 2025.
 - **Complication:**
   1. **Activation Bottleneck:** **51.16%** of workspace creators drop off before completing their `First Key Action` (`80.77%` -> `39.45%` of signups).
   2. **Simpson's Paradox in A/B Test:** Headline results show a positive **+4.62 pp** 14-day activation lift (`p = 0.0002`), **but** segmenting by device exposes an opposite effect: **Desktop** surges **+9.08 pp** (`p = 5.33e-9`) and **+5.29 pp** paid conversion, whereas **Mobile Web** drops **-3.34 pp** and spikes 14-day support tickets by **+4.94 pp** (`7.80%` -> `12.74%`, `p = 0.00018`).
@@ -76,9 +76,9 @@ Both [`sql/01_schema_and_cleaning.sql`](sql/01_schema_and_cleaning.sql) (pure SQ
 
 | Deliverable | File Path | Purpose |
 |---|---|---|
-| **1. Formula-Driven Excel Model** | [`deliverables/PulseFlow_SaaS_Growth_and_AB_Model.xlsx`](deliverables/PulseFlow_SaaS_Growth_and_AB_Model.xlsx) | 5-tab workbook (`Executive_Summary`, `AB_Test_Calculator` with 2-way ARR sensitivity matrix, `PLG_Funnel_&_Aha`, `Cohort_Retention`, `Channel_Unit_Economics`) |
-| **2. Executive Readout Deck** | [`deliverables/PulseFlow_Growth_and_AB_Readout_Deck.pptx`](deliverables/PulseFlow_Growth_and_AB_Readout_Deck.pptx) | 9-slide SCR & Action-Title presentation covering data hygiene, funnel leaks, Simpson's Paradox, unit economics & 90-day roadmap |
-| **3. Interactive HTML Dashboard** | [Live Web App](https://saikiran362.github.io/DataAnalytics_Portfolio/saas-funnel-retention-ab-test/dashboard/) \| [`dashboard/index.html`](dashboard/index.html) | Zero-dependency interactive explorer with funnel filters, A/B segment toggle, SVG novelty & retention charts, and ARR Rollout Simulator |
+| **1. Formula-Driven Excel Model** | [`deliverables/SaaS_Growth_and_AB_Model.xlsx`](deliverables/SaaS_Growth_and_AB_Model.xlsx) | 5-tab workbook (`Executive_Summary`, `AB_Test_Calculator` with 2-way ARR sensitivity matrix, `PLG_Funnel_&_Aha`, `Cohort_Retention`, `Channel_Unit_Economics`) |
+| **2. Executive Readout Deck** | [`deliverables/SaaS_Growth_and_AB_Readout_Deck.pptx`](deliverables/SaaS_Growth_and_AB_Readout_Deck.pptx) | 9-slide SCR & Action-Title presentation covering data hygiene, funnel leaks, Simpson's Paradox, unit economics & 90-day roadmap |
+| **3. Interactive HTML Dashboard** | [Live Web App](https://saikiran362.github.io/DataAnalytics_Portfolio/saas-product-funnel-ab-testing/dashboard/) \| [`dashboard/index.html`](dashboard/index.html) | Zero-dependency interactive explorer with funnel filters, A/B segment toggle, SVG novelty & retention charts, and ARR Rollout Simulator |
 | **4. SQLite Analytical Warehouse** | [`sql/saas_growth.db`](sql/saas_growth.db) \| [`sql/01_schema_and_cleaning.sql`](sql/01_schema_and_cleaning.sql) \| [`sql/02_product_analytics_queries.sql`](sql/02_product_analytics_queries.sql) | SQL-native deduplication views + 7 interview-grade product, cohort, SRM, Simpson's Paradox & LTV:CAC queries |
 | **5. Python & Jupyter Pipeline** | [`src/`](src/) \| [`notebooks/01_saas_funnel_retention_ab_analysis.ipynb`](notebooks/01_saas_funnel_retention_ab_analysis.ipynb) | Reproducible messy data generator, cleaning pipeline, `scipy.stats` testing, and high-DPI charts |
 

@@ -1,6 +1,6 @@
 """Generate a 9-slide executive consulting PowerPoint deck (SCR + Action Titles).
 
-Produces deliverables/PulseFlow_Growth_and_AB_Readout_Deck.pptx summarizing
+Produces deliverables/SaaS_Growth_and_AB_Readout_Deck.pptx summarizing
 telemetry hygiene, PLG funnel bottlenecks, cohort retention, EXP-2025-04 A/B test
 Simpson's Paradox readout, channel LTV:CAC economics, and 90-day roadmap.
 """
@@ -55,7 +55,7 @@ def _add_header(slide, title: str, kicker: str, slide_num: int) -> None:
     # Footer
     ft = slide.shapes.add_textbox(Inches(0.55), Inches(7.12), Inches(12.2), Inches(0.3))
     fp = ft.text_frame.paragraphs[0]
-    fp.text = f"PulseFlow SaaS Analytics  |  Product Funnel, Retention & EXP-2025-04 Readout  |  Slide {slide_num}"
+    fp.text = f"SaaS Product Funnel, Cohort Retention & A/B Testing Analysis  |  EXP-2025-04 Readout  |  Slide {slide_num}"
     fp.font.size = Pt(8.5)
     fp.font.color.rgb = C_SLATE
 
@@ -152,13 +152,13 @@ def build_pptx_deck() -> Path:
     tf = tb.text_frame
     tf.word_wrap = True
     p1 = tf.paragraphs[0]
-    p1.text = "PULSEFLOW SAAS  |  PRODUCT & GROWTH ANALYTICS"
+    p1.text = "PRODUCT & GROWTH ANALYTICS CASE STUDY"
     p1.font.size = Pt(12)
     p1.font.bold = True
     p1.font.color.rgb = C_TEAL
 
     p2 = tf.add_paragraph()
-    p2.text = "PLG Funnel Diagnostics, Cohort Retention &\nEXP-2025-04 A/B Experiment Readout"
+    p2.text = "SaaS Product Funnel, Cohort Retention &\nA/B Testing Analysis (EXP-2025-04)"
     p2.font.size = Pt(34)
     p2.font.bold = True
     p2.font.color.rgb = C_WHITE
@@ -187,7 +187,7 @@ def build_pptx_deck() -> Path:
     _add_bullets(
         s2, 0.55, 2.75, 3.9, 4.1, "SITUATION",
         [
-            "PulseFlow acquired 17,200 clean PLG signups (Jan–Jun 2025) generating $978.4K Active ARR across Starter, Pro, and Team tiers.",
+            "The platform acquired 17,200 clean PLG signups (Jan–Jun 2025) generating $978.4K Active ARR across Starter, Pro, and Team tiers.",
             "Overall trial-to-paid conversion is 7.01%, heavily gated by early onboarding activation (39.45%).",
             "Experiment EXP-2025-04 tested a Guided Onboarding Checklist on 6,262 signups (Apr–May).",
         ],
@@ -218,7 +218,7 @@ def build_pptx_deck() -> Path:
     _add_bullets(
         s3, 0.55, 1.3, 5.9, 5.5, "Telemetry Anomalies Detected & Remediated",
         [
-            "Users (18,095 -> 17,200): Dropped 115 webhook-retry duplicates via ROW_NUMBER() and filtered 780 QA/bot accounts (@internal-pulseflow.test, @botmail.dev).",
+            "Users (18,095 -> 17,200): Dropped 115 webhook-retry duplicates via ROW_NUMBER() and filtered 780 QA/bot accounts (@internal-qa.test, @botmail.dev).",
             "UTM Standardization: Normalized 239 messy acquisition strings (e.g., 'FB/IG Ads', 'PAID-SEARCH', 'SEO_Organic', NULLs) into 5 canonical channels.",
             "Events (47,147 -> 39,127): Purged 3,580 bot/orphan events, 240 pre-signup clock-skew events, and 4,200 SDK double-fire pings within <=10s using LAG().",
             "Billing (1,248 -> 1,206): Isolated 42 negative-MRR / refunded ledger reversals prior to ARR & LTV:CAC modeling.",
@@ -339,7 +339,7 @@ def build_pptx_deck() -> Path:
         ],
     )
 
-    out_path = DELIVERABLES_DIR / "PulseFlow_Growth_and_AB_Readout_Deck.pptx"
+    out_path = DELIVERABLES_DIR / "SaaS_Growth_and_AB_Readout_Deck.pptx"
     prs.save(out_path)
     print(f"Saved executive PPTX deck -> {out_path}")
     return out_path

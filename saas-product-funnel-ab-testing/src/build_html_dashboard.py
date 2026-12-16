@@ -31,7 +31,7 @@ def build_html_dashboard() -> Path:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseFlow SaaS — Funnel, Cohort Retention &amp; A/B Test Dashboard</title>
+  <title>SaaS Product Funnel, Cohort Retention &amp; A/B Testing Analysis</title>
   <style>
     :root {{
       --navy: #0f172a;
@@ -145,7 +145,7 @@ def build_html_dashboard() -> Path:
     <div class="hdr-wrap">
       <div>
         <div class="badge">Product &amp; Growth Analytics Portfolio</div>
-        <h1>PulseFlow SaaS — PLG Funnel, Cohort Retention &amp; EXP-2025-04 Explorer</h1>
+        <h1>SaaS Product Funnel, Cohort Retention &amp; A/B Testing Analysis</h1>
         <div class="sub">Reconciled from SQLite Warehouse &bull; 18,095 Raw &rarr; 17,200 Clean Signups &bull; Jan–Jul 2025 Observation Window</div>
       </div>
       <div style="text-align:right; font-size:12px; color:#cbd5e1;">
@@ -278,7 +278,7 @@ def build_html_dashboard() -> Path:
     </div>
   </div>
 
-  <footer>PulseFlow SaaS Growth Analytics Case Study &bull; Built with Python, SQLite, Excel, PowerPoint &amp; Vanilla JS/SVG</footer>
+  <footer>SaaS Product Funnel, Cohort Retention &amp; A/B Testing Analysis &bull; Built with Python, SQLite, Excel, PowerPoint &amp; Vanilla JS/SVG</footer>
 
   <script>
     const DATA = {embedded_json};
@@ -511,7 +511,7 @@ def build_html_dashboard() -> Path:
       days.forEach(d => {{
         svg += `<text x="${{xPx(d)}}" y="${{H - 10}}" font-size="10.5" fill="#475569" text-anchor="middle">D${{d}}</text>`;
       }});
-      const labelDy = [6, -6, 4];
+      const labelDy = [8, -8, -4];
       DATA.aha_retention.forEach((seg, idx) => {{
         const pts = days.map(d => `${{xPx(d)}},${{yPx(seg["d" + d + "_pct"])}}`).join(" ");
         svg += `<polyline fill="none" stroke="${{colors[idx]}}" stroke-width="3" points="${{pts}}"/>`;

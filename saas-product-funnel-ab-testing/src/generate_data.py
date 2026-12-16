@@ -398,7 +398,7 @@ def generate_raw_datasets(seed: int = RANDOM_SEED) -> dict[str, pd.DataFrame]:
         {
             "user_id": bot_ids,
             "email": [
-                f"qa_bot_{i}@internal-pulseflow.test" if i % 2 == 0 else f"loadtest+{i}@botmail.dev"
+                f"qa_bot_{i}@internal-qa.test" if i % 2 == 0 else f"loadtest+{i}@botmail.dev"
                 for i in range(n_bots)
             ],
             "signup_at": bot_signups,
