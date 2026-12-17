@@ -1,0 +1,5 @@
+root_cause,incidents,sla_breaches,downtime_hrs
+Backhaul Congestion,722,240,1436.8
+OLT Power Fault,602,220,1223.3
+Fiber Cut,637,108,781.6
+Firmware Bug,482,83,595.8

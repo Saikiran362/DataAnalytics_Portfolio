@@ -1,0 +1,7 @@
+circle,subscribers,delayed_prov_pct,churn_pct,net_collected_usd,dup_credit_leak_usd,churned_arr_lost_usd,active_arr_usd
+South Fiber,1989,18.45,11.51,730868.47,7591.75,227772.0,1935240.0
+Metro North,2010,18.11,10.25,728401.45,6896.25,201168.0,1936272.0
+East Corridor,1999,30.77,10.06,797286.74,0.0,207348.0,2056584.0
+Metro South,1988,28.62,9.76,751357.03,1845.5,212832.0,1993752.0
+West Coast,2059,17.92,8.45,763843.54,2848.25,181872.0,2036220.0
+Central Hub,1955,17.85,7.62,761190.92,0.0,154092.0,2055168.0

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telecom / ISP Billing Leakage, Network SLA &amp; Churn Analytics (Qlik Associative View)</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --blue: #1d4ed8;
+      --qlik: #009845;
+      --qlik-soft: #dcfce7;
+      --teal: #0d9488;
+      --amber: #d97706;
+      --coral: #e11d48;
+      --slate: #475569;
+      --muted: #64748b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--navy); line-height: 1.45; }
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, #1e293b 65%, #064e3b 100%);
+      color: #fff; padding: 20px 26px; border-bottom: 3px solid var(--qlik);
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    .hdr-flex { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+    .badge {
+      display: inline-block; background: rgba(0,152,69,0.22); color: #86efac;
+      border: 1px solid rgba(134,239,172,0.4); padding: 3px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;
+    }
+    h1 { font-size: 21px; font-weight: 800; }
+    .sub { font-size: 12.5px; color: #cbd5e1; margin-top: 3px; }
+    .container { max-width: 1280px; margin: 18px auto 48px; padding: 0 20px; }
+
+    /* Qlik Associative Filter Bar */
+    .qlik-bar {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .qlik-bar-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+    .qlik-legend { font-size: 11.5px; color: var(--slate); display: flex; gap: 12px; align-items: center; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; }
+    .clear-btn {
+      background: #f1f5f9; border: 1px solid var(--border); padding: 5px 12px; border-radius: 7px;
+      font-size: 12px; font-weight: 700; cursor: pointer; color: var(--navy);
+    }
+    .clear-btn:hover { background: #e2e8f0; }
+    .filter-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .fg-title { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .q-pill {
+      padding: 4px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: #fff; color: var(--navy); transition: all 0.12s;
+    }
+    .q-pill.selected { background: var(--qlik); color: #fff; border-color: var(--qlik); }
+    .q-pill.excluded { background: #e2e8f0; color: #94a3b8; border-color: #cbd5e1; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px 15px; border-left: 4px solid var(--blue);
+    }
+    .kpi.green { border-left-color: var(--qlik); }
+    .kpi.coral { border-left-color: var(--coral); }
+    .kpi.amber { border-left-color: var(--amber); }
+    .kpi-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin: 3px 0 2px; }
+    .kpi-note { font-size: 11.5px; color: var(--slate); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      background: #fff; border: 1px solid var(--border); color: var(--slate);
+      padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(390px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .card h2 { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+    .card-desc { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-size: 11px; text-transform: uppercase; color: var(--slate); font-weight: 700; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .bar-row { margin-bottom: 10px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+    .track { width: 100%; height: 18px; background: #f1f5f9; border-radius: 5px; overflow: hidden; }
+    .fill { height: 100%; border-radius: 5px; }
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+    .tag.hot { background: #ffe4e6; color: #9f1239; }
+    .tag.ok { background: #dcfce7; color: #166534; }
+    .slider-row { margin-bottom: 13px; }
+    .slider-row label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+    input[type="range"] { width: 100%; accent-color: var(--qlik); }
+    footer { text-align: center; font-size: 12px; color: var(--muted); padding: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap hdr-flex">
+      <div>
+        <div class="badge">Qlik Associative Model + SQL RCA</div>
+        <h1>Telecom / ISP Billing Leakage, Network SLA &amp; Churn Root-Cause Explorer</h1>
+        <div class="sub">12,000 Clean Subscribers &bull; 48 OLT Nodes &bull; 2,443 Incidents &bull; 5,774 Tickets &bull; 51,234 Invoices</div>
+      </div>
+      <div style="text-align:right; font-size:12px; color:#cbd5e1;">
+        <div><strong>3-Year Business Case ROI:</strong> <span style="color:#86efac; font-weight:800;">258.4% (10.0-Mo Payback)</span></div>
+        <div>Net Annual Benefit: <strong>$442,021 / yr</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Qlik Associative Filter Bar -->
+    <div class="qlik-bar">
+      <div class="qlik-bar-top">
+        <div style="font-size:13px; font-weight:800;">Qlik Associative Selection Pane</div>
+        <div class="qlik-legend">
+          <span><i class="dot" style="background:var(--qlik);"></i>Selected</span>
+          <span><i class="dot" style="background:#fff; border:1px solid var(--border);"></i>Associated</span>
+          <span><i class="dot" style="background:#e2e8f0;"></i>Excluded</span>
+          <button class="clear-btn" id="clear-filters">Clear Selections</button>
+        </div>
+      </div>
+      <div class="filter-groups" id="filter-groups"></div>
+    </div>
+
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="exec">1. Executive Financial &amp; Churn</button>
+      <button class="tab-btn" data-tab="nodes">2. Network Node SLA &amp; Pareto</button>
+      <button class="tab-btn" data-tab="bizcase">3. Systems RCA &amp; Business Case Simulator</button>
+    </div>
+
+    <div class="panel active" id="tab-exec">
+      <div class="grid-2">
+        <div class="card">
+          <h2>RC1: Provisioning Delay Impact (Disputes &amp; Churn)</h2>
+          <div class="card-desc">Billing starts at Order Date instead of ONT_Provisioned, driving 5.47x billing disputes on &gt;72h installs.</div>
+          <div id="rc1-bars"></div>
+        </div>
+        <div class="card">
+          <h2>Telecom Circle Financial &amp; Operational Scorecard</h2>
+          <div class="card-desc">Updates dynamically with associative selections above.</div>
+          <table id="circle-table"></table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Plan Tier Revenue Assurance &amp; Churned ARR Exposure</h2>
+        <div class="card-desc">SME Dedicated ($179 ARPU) and Enterprise DIA ($499 ARPU) represent 44% of total churned ARR losses.</div>
+        <table id="plan-table"></table>
+      </div>
+    </div>
+
+    <div class="panel" id="tab-nodes">
+      <div class="grid-2">
+        <div class="card">
+          <h2>RC2: Top 15 Fiber OLT Nodes Ranked by Downtime (RANK)</h2>
+          <div class="card-desc">Top 8 Legacy-GPON-v1 hotspot nodes drive 72.9% of downtime and 100% of SLA + duplicate credit leakage.</div>
+          <div style="max-height:380px; overflow:auto;">
+            <table id="node-table"></table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Network Downtime by Technical Root Cause</h2>
+          <div class="card-desc">Backhaul Congestion &amp; OLT Power Faults account for 66% of total outage hours.</div>
+          <div id="cause-bars"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="tab-bizcase">
+      <div class="card">
+        <h2>Proposed Systems Solutions &amp; 3-Year ROI Summary</h2>
+        <div class="card-desc">Three targeted engineering &amp; Qlik initiatives addressing all three root causes.</div>
+        <table id="bc-table"></table>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Interactive Business Case Sensitivity Simulator</h2>
+          <div class="card-desc">Stress-test benefit capture realization % and CapEx overrun risk.</div>
+          <div class="slider-row">
+            <label><span>Benefit Capture Realization (%)</span><span id="lbl-real">100%</span></label>
+            <input type="range" id="sl-real" min="50" max="125" step="5" value="100" />
+          </div>
+          <div class="slider-row">
+            <label><span>CapEx Overrun / Efficiency Multiplier</span><span id="lbl-capx">1.00x</span></label>
+            <input type="range" id="sl-capx" min="0.80" max="1.50" step="0.05" value="1.00" />
+          </div>
+        </div>
+        <div class="card" style="background:linear-gradient(135deg,#ecfdf5 0%,#eff6ff 100%); border-color:#86efac;">
+          <h2>Simulated 3-Year Business Case Output</h2>
+          <div class="card-desc">Live recalculated financial return for executive sign-off.</div>
+          <div class="kpi-grid" id="sim-out" style="margin-bottom:0;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Telecom / ISP Billing Leakage, Network SLA &amp; Churn Root-Cause Analytics &bull; SQLite + Qlik Associative Engine Simulation</footer>
+
+  <script>
+    const DATA = {"cube": [{"circle": "Central Hub", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 271, "churned": 37, "disputes": 149, "active_arr": 161232.0, "churned_arr": 25596.0, "net_collected": 60492.25, "overcharge": 2566.52, "dup_leak": 0.0, "tkt_cost": 2537.5}, {"circle": "Central Hub", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 11, "churned": 4, "disputes": 9, "active_arr": 4716.0, "churned_arr": 2712.0, "net_collected": 2089.09, "overcharge": 96.21000000000001, "dup_leak": 0.0, "tkt_cost": 391.5}, {"circle": "Central Hub", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 412, "churned": 22, "disputes": 47, "active_arr": 266160.0, "churned_arr": 14016.0, "net_collected": 100965.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 1624.0}, {"circle": "Central Hub", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 2, "churned": 0, "disputes": 1, "active_arr": 2136.0, "churned_arr": 0.0, "net_collected": 1068.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 87.0}, {"circle": "Central Hub", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 940, "churned": 60, "disputes": 82, "active_arr": 587640.0, "churned_arr": 40560.0, "net_collected": 230381.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 3465.5}, {"circle": "Central Hub", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 7, "churned": 5, "disputes": 0, "active_arr": 1176.0, "churned_arr": 3060.0, "net_collected": 1157.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 203.0}, {"circle": "Central Hub", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 22, "churned": 0, "disputes": 7, "active_arr": 131736.0, "churned_arr": 0.0, "net_collected": 47105.75, "overcharge": 1800.2, "dup_leak": 0.0, "tkt_cost": 145.0}, {"circle": "Central Hub", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 1, "disputes": 1, "active_arr": 0.0, "churned_arr": 5988.0, "net_collected": 2109.19, "overcharge": 113.19, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "Central Hub", "segment": "Enterprise", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 24, "churned": 2, "disputes": 2, "active_arr": 131736.0, "churned_arr": 11976.0, "net_collected": 50399.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 130.5}, {"circle": "Central Hub", "segment": "Enterprise", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 65, "churned": 3, "disputes": 5, "active_arr": 371256.0, "churned_arr": 17964.0, "net_collected": 117764.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 174.0}, {"circle": "Central Hub", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 43, "churned": 4, "disputes": 24, "active_arr": 83772.0, "churned_arr": 8592.0, "net_collected": 30036.71, "overcharge": 1329.26, "dup_leak": 0.0, "tkt_cost": 406.0}, {"circle": "Central Hub", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 1, "active_arr": 2148.0, "churned_arr": 0.0, "net_collected": 736.9300000000001, "overcharge": 20.93, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "Central Hub", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 43, "churned": 3, "disputes": 7, "active_arr": 85920.0, "churned_arr": 6444.0, "net_collected": 30788.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 188.5}, {"circle": "Central Hub", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 111, "churned": 7, "disputes": 12, "active_arr": 223392.0, "churned_arr": 15036.0, "net_collected": 84846.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 391.5}, {"circle": "Central Hub", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 2, "churned": 1, "disputes": 0, "active_arr": 2148.0, "churned_arr": 2148.0, "net_collected": 1253.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 72.5}, {"circle": "East Corridor", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 489, "churned": 86, "disputes": 272, "active_arr": 274644.0, "churned_arr": 59568.0, "net_collected": 109169.05, "overcharge": 4661.4, "dup_leak": 0.0, "tkt_cost": 4959.0}, {"circle": "East Corridor", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 17, "churned": 4, "disputes": 14, "active_arr": 8484.0, "churned_arr": 3192.0, "net_collected": 3934.0299999999997, "overcharge": 176.35999999999999, "dup_leak": 0.0, "tkt_cost": 551.0}, {"circle": "East Corridor", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 346, "churned": 24, "disputes": 38, "active_arr": 215856.0, "churned_arr": 16392.0, "net_collected": 82310.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 1334.0}, {"circle": "East Corridor", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 4, "churned": 0, "disputes": 0, "active_arr": 2352.0, "churned_arr": 0.0, "net_collected": 705.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 116.0}, {"circle": "East Corridor", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 821, "churned": 48, "disputes": 95, "active_arr": 518484.0, "churned_arr": 34224.0, "net_collected": 199881.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 3277.0}, {"circle": "East Corridor", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 10, "churned": 6, "disputes": 1, "active_arr": 3552.0, "churned_arr": 3888.0, "net_collected": 2128.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 348.0}, {"circle": "East Corridor", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 40, "churned": 4, "disputes": 21, "active_arr": 215568.0, "churned_arr": 23952.0, "net_collected": 87319.65, "overcharge": 3177.85, "dup_leak": 0.0, "tkt_cost": 464.0}, {"circle": "East Corridor", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 1, "active_arr": 5988.0, "churned_arr": 0.0, "net_collected": 3128.32, "overcharge": 134.32, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "East Corridor", "segment": "Enterprise", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 29, "churned": 0, "disputes": 2, "active_arr": 173652.0, "churned_arr": 0.0, "net_collected": 67365.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 72.5}, {"circle": "East Corridor", "segment": "Enterprise", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 46, "churned": 1, "disputes": 1, "active_arr": 269460.0, "churned_arr": 5988.0, "net_collected": 100798.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 87.0}, {"circle": "East Corridor", "segment": "Enterprise", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 2, "churned": 0, "disputes": 0, "active_arr": 11976.0, "churned_arr": 0.0, "net_collected": 5489.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 58.0}, {"circle": "East Corridor", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 67, "churned": 20, "disputes": 32, "active_arr": 100956.0, "churned_arr": 42960.0, "net_collected": 42479.15, "overcharge": 1943.34, "dup_leak": 0.0, "tkt_cost": 623.5}, {"circle": "East Corridor", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 1, "active_arr": 2148.0, "churned_arr": 0.0, "net_collected": 395.53999999999996, "overcharge": 37.54, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "East Corridor", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 38, "churned": 2, "disputes": 3, "active_arr": 77328.0, "churned_arr": 4296.0, "net_collected": 27208.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 232.0}, {"circle": "East Corridor", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 0, "active_arr": 2148.0, "churned_arr": 0.0, "net_collected": 1253.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "East Corridor", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 87, "churned": 6, "disputes": 9, "active_arr": 173988.0, "churned_arr": 12888.0, "net_collected": 63724.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 290.0}, {"circle": "Metro North", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 192, "churned": 25, "disputes": 107, "active_arr": 114276.0, "churned_arr": 17820.0, "net_collected": 44224.9, "overcharge": 1866.83, "dup_leak": 0.0, "tkt_cost": 1972.0}, {"circle": "Metro North", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 7, "churned": 5, "disputes": 5, "active_arr": 1176.0, "churned_arr": 3420.0, "net_collected": 1129.8899999999999, "overcharge": 65.17, "dup_leak": 0.0, "tkt_cost": 232.0}, {"circle": "Metro North", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 79, "churned": 18, "disputes": 47, "active_arr": 43668.0, "churned_arr": 12504.0, "net_collected": 15721.4, "overcharge": 715.39, "dup_leak": 752.75, "tkt_cost": 1102.0}, {"circle": "Metro North", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 28, "churned": 10, "disputes": 18, "active_arr": 11424.0, "churned_arr": 7680.0, "net_collected": 5151.81, "overcharge": 277.59, "dup_leak": 245.25, "tkt_cost": 1073.0}, {"circle": "Metro North", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 260, "churned": 17, "disputes": 21, "active_arr": 155964.0, "churned_arr": 12756.0, "net_collected": 59320.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 1000.5}, {"circle": "Metro North", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 122, "churned": 11, "disputes": 11, "active_arr": 72588.0, "churned_arr": 6708.0, "net_collected": 26044.05, "overcharge": 0.0, "dup_leak": 574.75, "tkt_cost": 841.0}, {"circle": "Metro North", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 24, "churned": 7, "disputes": 2, "active_arr": 10596.0, "churned_arr": 4596.0, "net_collected": 4741.7, "overcharge": 0.0, "dup_leak": 98.0, "tkt_cost": 812.0}, {"circle": "Metro North", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 629, "churned": 35, "disputes": 62, "active_arr": 408072.0, "churned_arr": 25020.0, "net_collected": 157325.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 2392.5}, {"circle": "Metro North", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 6, "churned": 2, "disputes": 0, "active_arr": 2712.0, "churned_arr": 1776.0, "net_collected": 1456.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 217.5}, {"circle": "Metro North", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 286, "churned": 24, "disputes": 33, "active_arr": 178056.0, "churned_arr": 14352.0, "net_collected": 63728.3, "overcharge": 0.0, "dup_leak": 1437.0, "tkt_cost": 2233.0}, {"circle": "Metro North", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 78, "churned": 23, "disputes": 6, "active_arr": 35220.0, "churned_arr": 13044.0, "net_collected": 15030.6, "overcharge": 0.0, "dup_leak": 306.25, "tkt_cost": 2784.0}, {"circle": "Metro North", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 7, "churned": 0, "disputes": 4, "active_arr": 41916.0, "churned_arr": 0.0, "net_collected": 13679.47, "overcharge": 536.35, "dup_leak": 0.0, "tkt_cost": 72.5}, {"circle": "Metro North", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 7, "churned": 0, "disputes": 2, "active_arr": 41916.0, "churned_arr": 0.0, "net_collected": 14648.2, "overcharge": 545.77, "dup_leak": 623.75, "tkt_cost": 29.0}, {"circle": "Metro North", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 0, "active_arr": 5988.0, "churned_arr": 0.0, "net_collected": 3346.65, "overcharge": 128.1, "dup_leak": 124.75, "tkt_cost": 43.5}, {"circle": "Metro North", "segment": "Enterprise", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 18, "churned": 1, "disputes": 4, "active_arr": 101796.0, "churned_arr": 5988.0, "net_collected": 35928.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 130.5}, {"circle": "Metro North", "segment": "Enterprise", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 4, "churned": 0, "disputes": 0, "active_arr": 23952.0, "churned_arr": 0.0, "net_collected": 8058.85, "overcharge": 0.0, "dup_leak": 124.75, "tkt_cost": 29.0}, {"circle": "Metro North", "segment": "Enterprise", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 2, "churned": 0, "disputes": 0, "active_arr": 11976.0, "churned_arr": 0.0, "net_collected": 5414.15, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 87.0}, {"circle": "Metro North", "segment": "Enterprise", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 27, "churned": 1, "disputes": 2, "active_arr": 155688.0, "churned_arr": 5988.0, "net_collected": 57385.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 116.0}, {"circle": "Metro North", "segment": "Enterprise", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 20, "churned": 3, "disputes": 2, "active_arr": 101796.0, "churned_arr": 17964.0, "net_collected": 34181.5, "overcharge": 0.0, "dup_leak": 748.5, "tkt_cost": 188.5}, {"circle": "Metro North", "segment": "Enterprise", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 3, "churned": 0, "disputes": 1, "active_arr": 17964.0, "churned_arr": 0.0, "net_collected": 7784.400000000001, "overcharge": 0.0, "dup_leak": 249.5, "tkt_cost": 101.5}, {"circle": "Metro North", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 25, "churned": 7, "disputes": 8, "active_arr": 38664.0, "churned_arr": 15036.0, "net_collected": 19121.38, "overcharge": 563.88, "dup_leak": 0.0, "tkt_cost": 145.0}, {"circle": "Metro North", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 13, "churned": 1, "disputes": 7, "active_arr": 25776.0, "churned_arr": 2148.0, "net_collected": 8406.9, "overcharge": 443.59000000000003, "dup_leak": 179.0, "tkt_cost": 101.5}, {"circle": "Metro North", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 5, "churned": 2, "disputes": 4, "active_arr": 6444.0, "churned_arr": 4296.0, "net_collected": 2687.4, "overcharge": 141.37, "dup_leak": 44.75, "tkt_cost": 188.5}, {"circle": "Metro North", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 36, "churned": 3, "disputes": 2, "active_arr": 70884.0, "churned_arr": 6444.0, "net_collected": 27029.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 130.5}, {"circle": "Metro North", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 16, "churned": 3, "disputes": 4, "active_arr": 27924.0, "churned_arr": 6444.0, "net_collected": 9236.4, "overcharge": 0.0, "dup_leak": 179.0, "tkt_cost": 217.5}, {"circle": "Metro North", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 4, "churned": 1, "disputes": 0, "active_arr": 6444.0, "churned_arr": 2148.0, "net_collected": 3526.2999999999997, "overcharge": 0.0, "dup_leak": 44.75, "tkt_cost": 145.0}, {"circle": "Metro North", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 70, "churned": 3, "disputes": 3, "active_arr": 143916.0, "churned_arr": 6444.0, "net_collected": 54953.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 290.0}, {"circle": "Metro North", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 35, "churned": 4, "disputes": 4, "active_arr": 66588.0, "churned_arr": 8592.0, "net_collected": 24845.2, "overcharge": 0.0, "dup_leak": 1118.75, "tkt_cost": 232.0}, {"circle": "Metro North", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 6, "churned": 0, "disputes": 1, "active_arr": 12888.0, "churned_arr": 0.0, "net_collected": 4296.0, "overcharge": 0.0, "dup_leak": 44.75, "tkt_cost": 188.5}, {"circle": "Metro South", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 398, "churned": 67, "disputes": 200, "active_arr": 222468.0, "churned_arr": 46116.0, "net_collected": 89244.25, "overcharge": 3698.95, "dup_leak": 0.0, "tkt_cost": 3567.0}, {"circle": "Metro South", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 12, "churned": 1, "disputes": 12, "active_arr": 7308.0, "churned_arr": 708.0, "net_collected": 3236.29, "overcharge": 125.13, "dup_leak": 0.0, "tkt_cost": 478.5}, {"circle": "Metro South", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 45, "churned": 8, "disputes": 21, "active_arr": 26076.0, "churned_arr": 5304.0, "net_collected": 9002.880000000001, "overcharge": 426.59, "dup_leak": 290.0, "tkt_cost": 478.5}, {"circle": "Metro South", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 14, "churned": 7, "disputes": 6, "active_arr": 4596.0, "churned_arr": 4836.0, "net_collected": 2306.56, "overcharge": 117.92999999999999, "dup_leak": 69.0, "tkt_cost": 522.0}, {"circle": "Metro South", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 288, "churned": 15, "disputes": 39, "active_arr": 182244.0, "churned_arr": 8460.0, "net_collected": 66070.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 1450.0}, {"circle": "Metro South", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 3, "churned": 1, "disputes": 0, "active_arr": 1536.0, "churned_arr": 468.0, "net_collected": 657.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 101.5}, {"circle": "Metro South", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 50, "churned": 4, "disputes": 4, "active_arr": 32448.0, "churned_arr": 3192.0, "net_collected": 12180.15, "overcharge": 0.0, "dup_leak": 282.75, "tkt_cost": 420.5}, {"circle": "Metro South", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 9, "churned": 6, "disputes": 0, "active_arr": 1644.0, "churned_arr": 3768.0, "net_collected": 1294.5, "overcharge": 0.0, "dup_leak": 39.25, "tkt_cost": 319.0}, {"circle": "Metro South", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 744, "churned": 36, "disputes": 73, "active_arr": 482304.0, "churned_arr": 23808.0, "net_collected": 176946.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 2987.0}, {"circle": "Metro South", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 10, "churned": 4, "disputes": 0, "active_arr": 4728.0, "churned_arr": 2592.0, "net_collected": 2017.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 348.0}, {"circle": "Metro South", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 86, "churned": 9, "disputes": 11, "active_arr": 47316.0, "churned_arr": 5772.0, "net_collected": 17030.95, "overcharge": 0.0, "dup_leak": 486.25, "tkt_cost": 681.5}, {"circle": "Metro South", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 22, "churned": 8, "disputes": 0, "active_arr": 9312.0, "churned_arr": 5424.0, "net_collected": 4346.65, "overcharge": 0.0, "dup_leak": 115.5, "tkt_cost": 739.5}, {"circle": "Metro South", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 28, "churned": 4, "disputes": 17, "active_arr": 143712.0, "churned_arr": 23952.0, "net_collected": 61890.04, "overcharge": 2302.85, "dup_leak": 0.0, "tkt_cost": 319.0}, {"circle": "Metro South", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 1, "active_arr": 5988.0, "churned_arr": 0.0, "net_collected": 3622.34, "overcharge": 129.34, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "Metro South", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 4, "churned": 1, "disputes": 0, "active_arr": 17964.0, "churned_arr": 5988.0, "net_collected": 5906.26, "overcharge": 288.42, "dup_leak": 0.0, "tkt_cost": 43.5}, {"circle": "Metro South", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 1, "active_arr": 5988.0, "churned_arr": 0.0, "net_collected": 1807.3500000000001, "overcharge": 85.8, "dup_leak": 124.75, "tkt_cost": 29.0}, {"circle": "Metro South", "segment": "Enterprise", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 20, "churned": 3, "disputes": 3, "active_arr": 101796.0, "churned_arr": 17964.0, "net_collected": 37425.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 58.0}, {"circle": "Metro South", "segment": "Enterprise", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 2, "churned": 0, "disputes": 0, "active_arr": 11976.0, "churned_arr": 0.0, "net_collected": 1996.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 0.0}, {"circle": "Metro South", "segment": "Enterprise", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 44, "churned": 2, "disputes": 5, "active_arr": 251496.0, "churned_arr": 11976.0, "net_collected": 93313.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 159.5}, {"circle": "Metro South", "segment": "Enterprise", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 0, "active_arr": 5988.0, "churned_arr": 0.0, "net_collected": 1497.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 43.5}, {"circle": "Metro South", "segment": "Enterprise", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 6, "churned": 1, "disputes": 0, "active_arr": 29940.0, "churned_arr": 5988.0, "net_collected": 11127.7, "overcharge": 0.0, "dup_leak": 124.75, "tkt_cost": 58.0}, {"circle": "Metro South", "segment": "Enterprise", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 0, "active_arr": 5988.0, "churned_arr": 0.0, "net_collected": 2420.15, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "Metro South", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 57, "churned": 7, "disputes": 34, "active_arr": 107400.0, "churned_arr": 15036.0, "net_collected": 37162.79, "overcharge": 1711.97, "dup_leak": 0.0, "tkt_cost": 609.0}, {"circle": "Metro South", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 2, "churned": 0, "disputes": 2, "active_arr": 4296.0, "churned_arr": 0.0, "net_collected": 2206.56, "overcharge": 58.56, "dup_leak": 0.0, "tkt_cost": 72.5}, {"circle": "Metro South", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 6, "churned": 1, "disputes": 2, "active_arr": 10740.0, "churned_arr": 2148.0, "net_collected": 3915.6099999999997, "overcharge": 149.32, "dup_leak": 0.0, "tkt_cost": 43.5}, {"circle": "Metro South", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 1, "active_arr": 2148.0, "churned_arr": 0.0, "net_collected": 669.2, "overcharge": 24.8, "dup_leak": 44.75, "tkt_cost": 43.5}, {"circle": "Metro South", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 39, "churned": 1, "disputes": 5, "active_arr": 81624.0, "churned_arr": 2148.0, "net_collected": 30430.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 116.0}, {"circle": "Metro South", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 1, "disputes": 0, "active_arr": 0.0, "churned_arr": 2148.0, "net_collected": 537.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 43.5}, {"circle": "Metro South", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 6, "churned": 2, "disputes": 0, "active_arr": 8592.0, "churned_arr": 4296.0, "net_collected": 4036.45, "overcharge": 0.0, "dup_leak": 89.5, "tkt_cost": 43.5}, {"circle": "Metro South", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 79, "churned": 4, "disputes": 15, "active_arr": 161100.0, "churned_arr": 8592.0, "net_collected": 60323.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 377.0}, {"circle": "Metro South", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 1, "disputes": 0, "active_arr": 0.0, "churned_arr": 2148.0, "net_collected": 358.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "Metro South", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 6, "churned": 0, "disputes": 2, "active_arr": 12888.0, "churned_arr": 0.0, "net_collected": 5307.35, "overcharge": 0.0, "dup_leak": 179.0, "tkt_cost": 87.0}, {"circle": "Metro South", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 0, "active_arr": 2148.0, "churned_arr": 0.0, "net_collected": 1074.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "South Fiber", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 175, "churned": 24, "disputes": 95, "active_arr": 104628.0, "churned_arr": 14232.0, "net_collected": 39753.17, "overcharge": 1649.7, "dup_leak": 0.0, "tkt_cost": 1740.0}, {"circle": "South Fiber", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 5, "churned": 1, "disputes": 5, "active_arr": 2592.0, "churned_arr": 468.0, "net_collected": 1438.43, "overcharge": 53.24, "dup_leak": 0.0, "tkt_cost": 174.0}, {"circle": "South Fiber", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 79, "churned": 17, "disputes": 39, "active_arr": 41616.0, "churned_arr": 12036.0, "net_collected": 15740.84, "overcharge": 693.74, "dup_leak": 564.75, "tkt_cost": 942.5}, {"circle": "South Fiber", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 33, "churned": 10, "disputes": 21, "active_arr": 17484.0, "churned_arr": 8400.0, "net_collected": 7573.36, "overcharge": 334.21, "dup_leak": 164.5, "tkt_cost": 1218.0}, {"circle": "South Fiber", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 238, "churned": 11, "disputes": 20, "active_arr": 155796.0, "churned_arr": 6828.0, "net_collected": 57842.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 928.0}, {"circle": "South Fiber", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 2, "churned": 1, "disputes": 0, "active_arr": 708.0, "churned_arr": 708.0, "net_collected": 531.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 58.0}, {"circle": "South Fiber", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 125, "churned": 12, "disputes": 13, "active_arr": 73284.0, "churned_arr": 7776.0, "net_collected": 26282.95, "overcharge": 0.0, "dup_leak": 766.75, "tkt_cost": 1073.0}, {"circle": "South Fiber", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 29, "churned": 12, "disputes": 2, "active_arr": 13236.0, "churned_arr": 9216.0, "net_collected": 6176.7, "overcharge": 0.0, "dup_leak": 206.75, "tkt_cost": 1044.0}, {"circle": "South Fiber", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 614, "churned": 48, "disputes": 62, "active_arr": 375168.0, "churned_arr": 29424.0, "net_collected": 147765.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 2392.5}, {"circle": "South Fiber", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 6, "churned": 1, "disputes": 1, "active_arr": 3060.0, "churned_arr": 708.0, "net_collected": 1434.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 232.0}, {"circle": "South Fiber", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 313, "churned": 38, "disputes": 33, "active_arr": 190500.0, "churned_arr": 26424.0, "net_collected": 72044.8, "overcharge": 0.0, "dup_leak": 1999.75, "tkt_cost": 2755.0}, {"circle": "South Fiber", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 55, "churned": 22, "disputes": 4, "active_arr": 22884.0, "churned_arr": 15936.0, "net_collected": 11145.2, "overcharge": 0.0, "dup_leak": 282.25, "tkt_cost": 1885.0}, {"circle": "South Fiber", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 13, "churned": 4, "disputes": 5, "active_arr": 53892.0, "churned_arr": 23952.0, "net_collected": 21020.71, "overcharge": 868.61, "dup_leak": 0.0, "tkt_cost": 145.0}, {"circle": "South Fiber", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 1, "active_arr": 5988.0, "churned_arr": 0.0, "net_collected": 2074.7, "overcharge": 78.7, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "South Fiber", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 3, "churned": 0, "disputes": 1, "active_arr": 17964.0, "churned_arr": 0.0, "net_collected": 3917.15, "overcharge": 158.15, "dup_leak": 0.0, "tkt_cost": 58.0}, {"circle": "South Fiber", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 2, "churned": 0, "disputes": 2, "active_arr": 11976.0, "churned_arr": 0.0, "net_collected": 3188.0199999999995, "overcharge": 169.07, "dup_leak": 249.5, "tkt_cost": 87.0}, {"circle": "South Fiber", "segment": "Enterprise", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 10, "churned": 2, "disputes": 1, "active_arr": 47904.0, "churned_arr": 11976.0, "net_collected": 19960.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "South Fiber", "segment": "Enterprise", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 8, "churned": 0, "disputes": 0, "active_arr": 47904.0, "churned_arr": 0.0, "net_collected": 15743.45, "overcharge": 0.0, "dup_leak": 623.75, "tkt_cost": 43.5}, {"circle": "South Fiber", "segment": "Enterprise", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 38, "churned": 0, "disputes": 2, "active_arr": 227544.0, "churned_arr": 0.0, "net_collected": 85828.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 87.0}, {"circle": "South Fiber", "segment": "Enterprise", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 17, "churned": 1, "disputes": 0, "active_arr": 95808.0, "churned_arr": 5988.0, "net_collected": 33158.55, "overcharge": 0.0, "dup_leak": 1122.75, "tkt_cost": 0.0}, {"circle": "South Fiber", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 36, "churned": 5, "disputes": 20, "active_arr": 66588.0, "churned_arr": 10740.0, "net_collected": 25722.69, "overcharge": 1068.04, "dup_leak": 0.0, "tkt_cost": 348.0}, {"circle": "South Fiber", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 12, "churned": 3, "disputes": 6, "active_arr": 19332.0, "churned_arr": 6444.0, "net_collected": 6899.62, "overcharge": 302.37, "dup_leak": 179.0, "tkt_cost": 101.5}, {"circle": "South Fiber", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 8, "churned": 2, "disputes": 6, "active_arr": 12888.0, "churned_arr": 4296.0, "net_collected": 6637.879999999999, "overcharge": 213.32, "dup_leak": 313.25, "tkt_cost": 319.0}, {"circle": "South Fiber", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 36, "churned": 3, "disputes": 3, "active_arr": 70884.0, "churned_arr": 6444.0, "net_collected": 27029.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 116.0}, {"circle": "South Fiber", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 1, "active_arr": 2148.0, "churned_arr": 0.0, "net_collected": 1253.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 43.5}, {"circle": "South Fiber", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 17, "churned": 1, "disputes": 1, "active_arr": 34368.0, "churned_arr": 2148.0, "net_collected": 10892.15, "overcharge": 0.0, "dup_leak": 313.25, "tkt_cost": 130.5}, {"circle": "South Fiber", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 4, "churned": 1, "disputes": 0, "active_arr": 6444.0, "churned_arr": 2148.0, "net_collected": 1897.4, "overcharge": 0.0, "dup_leak": 44.75, "tkt_cost": 145.0}, {"circle": "South Fiber", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 63, "churned": 5, "disputes": 4, "active_arr": 124584.0, "churned_arr": 10740.0, "net_collected": 45287.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 145.0}, {"circle": "South Fiber", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 0, "active_arr": 2148.0, "churned_arr": 0.0, "net_collected": 358.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "South Fiber", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 28, "churned": 1, "disputes": 4, "active_arr": 57996.0, "churned_arr": 2148.0, "net_collected": 21480.0, "overcharge": 0.0, "dup_leak": 447.5, "tkt_cost": 304.5}, {"circle": "South Fiber", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 17, "churned": 4, "disputes": 1, "active_arr": 27924.0, "churned_arr": 8592.0, "net_collected": 10793.699999999999, "overcharge": 0.0, "dup_leak": 313.25, "tkt_cost": 609.0}, {"circle": "West Coast", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 242, "churned": 36, "disputes": 114, "active_arr": 136368.0, "churned_arr": 23808.0, "net_collected": 53073.17, "overcharge": 2181.92, "dup_leak": 0.0, "tkt_cost": 2059.0}, {"circle": "West Coast", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 11, "churned": 0, "disputes": 11, "active_arr": 6348.0, "churned_arr": 0.0, "net_collected": 2236.58, "overcharge": 100.08, "dup_leak": 0.0, "tkt_cost": 362.5}, {"circle": "West Coast", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 29, "churned": 5, "disputes": 14, "active_arr": 17472.0, "churned_arr": 3180.0, "net_collected": 5100.88, "overcharge": 267.53, "dup_leak": 120.75, "tkt_cost": 348.0}, {"circle": "West Coast", "segment": "Consumer", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 7, "churned": 0, "disputes": 5, "active_arr": 4596.0, "churned_arr": 0.0, "net_collected": 1545.23, "overcharge": 64.71000000000001, "dup_leak": 54.0, "tkt_cost": 275.5}, {"circle": "West Coast", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 382, "churned": 27, "disputes": 44, "active_arr": 231780.0, "churned_arr": 18276.0, "net_collected": 85332.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 1421.0}, {"circle": "West Coast", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 6, "churned": 1, "disputes": 0, "active_arr": 3660.0, "churned_arr": 1068.0, "net_collected": 1544.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 217.5}, {"circle": "West Coast", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 47, "churned": 6, "disputes": 5, "active_arr": 27228.0, "churned_arr": 3288.0, "net_collected": 10200.6, "overcharge": 0.0, "dup_leak": 223.5, "tkt_cost": 362.5}, {"circle": "West Coast", "segment": "Consumer", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 10, "churned": 3, "disputes": 2, "active_arr": 5796.0, "churned_arr": 2484.0, "net_collected": 2990.9, "overcharge": 0.0, "dup_leak": 39.25, "tkt_cost": 391.5}, {"circle": "West Coast", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 888, "churned": 44, "disputes": 85, "active_arr": 559512.0, "churned_arr": 29592.0, "net_collected": 210128.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 3306.0}, {"circle": "West Coast", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 10, "churned": 4, "disputes": 0, "active_arr": 3648.0, "churned_arr": 2352.0, "net_collected": 2247.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 319.0}, {"circle": "West Coast", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 102, "churned": 13, "disputes": 6, "active_arr": 62292.0, "churned_arr": 9324.0, "net_collected": 23144.7, "overcharge": 0.0, "dup_leak": 632.0, "tkt_cost": 739.5}, {"circle": "West Coast", "segment": "Consumer", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 18, "churned": 11, "disputes": 4, "active_arr": 4836.0, "churned_arr": 6228.0, "net_collected": 3661.6, "overcharge": 0.0, "dup_leak": 81.0, "tkt_cost": 696.0}, {"circle": "West Coast", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 29, "churned": 4, "disputes": 17, "active_arr": 149700.0, "churned_arr": 23952.0, "net_collected": 59297.04, "overcharge": 2474.48, "dup_leak": 0.0, "tkt_cost": 304.5}, {"circle": "West Coast", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 1, "churned": 0, "disputes": 0, "active_arr": 5988.0, "churned_arr": 0.0, "net_collected": 3039.92, "overcharge": 120.77, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "West Coast", "segment": "Enterprise", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 2, "churned": 0, "disputes": 0, "active_arr": 11976.0, "churned_arr": 0.0, "net_collected": 6740.92, "overcharge": 179.07, "dup_leak": 124.75, "tkt_cost": 58.0}, {"circle": "West Coast", "segment": "Enterprise", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 14, "churned": 0, "disputes": 1, "active_arr": 83832.0, "churned_arr": 0.0, "net_collected": 31437.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 58.0}, {"circle": "West Coast", "segment": "Enterprise", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 3, "churned": 0, "disputes": 1, "active_arr": 17964.0, "churned_arr": 0.0, "net_collected": 5014.95, "overcharge": 0.0, "dup_leak": 249.5, "tkt_cost": 43.5}, {"circle": "West Coast", "segment": "Enterprise", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 46, "churned": 2, "disputes": 8, "active_arr": 263472.0, "churned_arr": 11976.0, "net_collected": 100798.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 188.5}, {"circle": "West Coast", "segment": "Enterprise", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 7, "churned": 1, "disputes": 0, "active_arr": 35928.0, "churned_arr": 5988.0, "net_collected": 10204.550000000001, "overcharge": 0.0, "dup_leak": 249.5, "tkt_cost": 43.5}, {"circle": "West Coast", "segment": "Enterprise", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 1, "disputes": 0, "active_arr": 0.0, "churned_arr": 5988.0, "net_collected": 1996.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "West Coast", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 39, "churned": 7, "disputes": 18, "active_arr": 68736.0, "churned_arr": 15036.0, "net_collected": 25604.47, "overcharge": 1076.56, "dup_leak": 0.0, "tkt_cost": 391.5}, {"circle": "West Coast", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 1, "active_arr": 2148.0, "churned_arr": 0.0, "net_collected": 1074.0, "overcharge": 29.46, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "West Coast", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 4, "churned": 1, "disputes": 2, "active_arr": 6444.0, "churned_arr": 2148.0, "net_collected": 1916.2399999999998, "overcharge": 130.83, "dup_leak": 179.0, "tkt_cost": 43.5}, {"circle": "West Coast", "segment": "SME", "prov_bucket": "Delayed (>72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 4, "churned": 0, "disputes": 2, "active_arr": 8592.0, "churned_arr": 0.0, "net_collected": 2915.84, "overcharge": 123.44, "dup_leak": 89.5, "tkt_cost": 130.5}, {"circle": "West Coast", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 36, "churned": 2, "disputes": 3, "active_arr": 73032.0, "churned_arr": 4296.0, "net_collected": 23986.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 130.5}, {"circle": "West Coast", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 4, "churned": 0, "disputes": 0, "active_arr": 8592.0, "churned_arr": 0.0, "net_collected": 2953.5, "overcharge": 0.0, "dup_leak": 134.25, "tkt_cost": 14.5}, {"circle": "West Coast", "segment": "SME", "prov_bucket": "Moderate (49-72h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 2, "churned": 0, "disputes": 1, "active_arr": 4296.0, "churned_arr": 0.0, "net_collected": 1557.3, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 87.0}, {"circle": "West Coast", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Normal Velocity", "subs": 92, "churned": 3, "disputes": 8, "active_arr": 191172.0, "churned_arr": 6444.0, "net_collected": 69631.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 333.5}, {"circle": "West Coast", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Healthy Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 1, "churned": 0, "disputes": 0, "active_arr": 2148.0, "churned_arr": 0.0, "net_collected": 895.0, "overcharge": 0.0, "dup_leak": 0.0, "tkt_cost": 29.0}, {"circle": "West Coast", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Normal Velocity", "subs": 17, "churned": 2, "disputes": 1, "active_arr": 32220.0, "churned_arr": 4296.0, "net_collected": 11062.199999999999, "overcharge": 0.0, "dup_leak": 537.0, "tkt_cost": 130.5}, {"circle": "West Coast", "segment": "SME", "prov_bucket": "On-Time (<=48h)", "node_health": "Hotspot Node", "velocity": "Repeat P1/P2 (<=30d)", "subs": 4, "churned": 1, "disputes": 0, "active_arr": 6444.0, "churned_arr": 2148.0, "net_collected": 2514.95, "overcharge": 0.0, "dup_leak": 134.25, "tkt_cost": 116.0}], "nodes": [{"node_id": "NOD-108", "node_name": "MET-OLT-08", "circle": "Metro South", "hardware_gen": "Legacy-GPON-v1", "capacity_util_pct": 90.8, "is_hotspot_design": 1, "monthly_opex_usd": 2403.28, "incidents": 135, "sla_breaches": 74, "downtime_hrs": 424.2, "subscribers": 260, "churn_pct": 18.08, "dup_credit_leak_usd": 1845.5, "sla_auto_credits_usd": 3567.45, "churned_arr_lost_usd": 46716.0, "total_credits_usd": 5412.95, "downtime_rank": 1}, {"node_id": "NOD-137", "node_name": "MET-OLT-37", "circle": "Metro North", "hardware_gen": "Legacy-GPON-v1", "capacity_util_pct": 92.0, "is_hotspot_design": 1, "monthly_opex_usd": 2363.97, "incidents": 137, "sla_breaches": 76, "downtime_hrs": 399.6, "subscribers": 261, "churn_pct": 11.49, "dup_credit_leak_usd": 1838.5, "sla_auto_credits_usd": 3805.65, "churned_arr_lost_usd": 30840.0, "total_credits_usd": 5644.15, "downtime_rank": 2}, {"node_id": "NOD-143", "node_name": "MET-OLT-43", "circle": "Metro North", "hardware_gen": "Legacy-GPON-v1", "capacity_util_pct": 90.7, "is_hotspot_design": 1, "monthly_opex_usd": 2723.4, "incidents": 138, "sla_breaches": 77, "downtime_hrs": 397.4, "subscribers": 229, "churn_pct": 17.9, "dup_credit_leak_usd": 2518.75, "sla_auto_credits_usd": 3765.3, "churned_arr_lost_usd": 42348.0, "total_credits_usd": 6284.05, "downtime_rank": 3}, {"node_id": "NOD-119", "node_name": "MET-OLT-19", "circle": "Metro North", "hardware_gen": "Legacy-GPON-v1", "capacity_util_pct": 88.8, "is_hotspot_design": 1, "monthly_opex_usd": 2388.27, "incidents": 144, "sla_breaches": 74, "downtime_hrs": 393.5, "subscribers": 243, "churn_pct": 14.81, "dup_credit_leak_usd": 2539.0, "sla_auto_credits_usd": 3839.4, "churned_arr_lost_usd": 27288.0, "total_credits_usd": 6378.4, "downtime_rank": 4}, {"node_id": "NOD-112", "node_name": "SOU-OLT-12", "circle": "South Fiber", "hardware_gen": "Legacy-GPON-v1", "capacity_util_pct": 95.4, "is_hotspot_design": 1, "monthly_opex_usd": 2916.45, "incidents": 136, "sla_breaches": 71, "downtime_hrs": 386.4, "subscribers": 266, "churn_pct": 13.91, "dup_credit_leak_usd": 2675.0, "sla_auto_credits_usd": 4182.3, "churned_arr_lost_usd": 35556.0, "total_credits_usd": 6857.3, "downtime_rank": 5}, {"node_id": "NOD-103", "node_name": "WES-OLT-03", "circle": "West Coast", "hardware_gen": "Legacy-GPON-v1", "capacity_util_pct": 95.8, "is_hotspot_design": 1, "monthly_opex_usd": 2048.29, "incidents": 127, "sla_breaches": 65, "downtime_hrs": 345.6, "subscribers": 262, "churn_pct": 16.79, "dup_credit_leak_usd": 2848.25, "sla_auto_credits_usd": 4384.35, "churned_arr_lost_usd": 45072.0, "total_credits_usd": 7232.6, "downtime_rank": 6}, {"node_id": "NOD-130", "node_name": "SOU-OLT-30", "circle": "South Fiber", "hardware_gen": "Legacy-GPON-v1", "capacity_util_pct": 90.3, "is_hotspot_design": 1, "monthly_opex_usd": 1930.04, "incidents": 118, "sla_breaches": 69, "downtime_hrs": 331.3, "subscribers": 234, "churn_pct": 20.09, "dup_credit_leak_usd": 2407.25, "sla_auto_credits_usd": 3320.85, "churned_arr_lost_usd": 42036.0, "total_credits_usd": 5728.1, "downtime_rank": 7}, {"node_id": "NOD-124", "node_name": "SOU-OLT-24", "circle": "South Fiber", "hardware_gen": "Legacy-GPON-v1", "capacity_util_pct": 96.9, "is_hotspot_design": 1, "monthly_opex_usd": 1882.23, "incidents": 101, "sla_breaches": 57, "downtime_hrs": 264.3, "subscribers": 250, "churn_pct": 16.0, "dup_credit_leak_usd": 2509.5, "sla_auto_credits_usd": 4073.7, "churned_arr_lost_usd": 33960.0, "total_credits_usd": 6583.2, "downtime_rank": 8}, {"node_id": "NOD-132", "node_name": "MET-OLT-32", "circle": "Metro South", "hardware_gen": "GPON-v2", "capacity_util_pct": 59.6, "is_hotspot_design": 0, "monthly_opex_usd": 3046.64, "incidents": 45, "sla_breaches": 6, "downtime_hrs": 41.2, "subscribers": 256, "churn_pct": 9.77, "dup_credit_leak_usd": 0.0, "sla_auto_credits_usd": 0.0, "churned_arr_lost_usd": 31140.0, "total_credits_usd": 0.0, "downtime_rank": 9}, {"node_id": "NOD-116", "node_name": "CEN-OLT-16", "circle": "Central Hub", "hardware_gen": "GPON-v2", "capacity_util_pct": 47.4, "is_hotspot_design": 0, "monthly_opex_usd": 2119.05, "incidents": 46, "sla_breaches": 3, "downtime_hrs": 37.2, "subscribers": 262, "churn_pct": 7.63, "dup_credit_leak_usd": 0.0, "sla_auto_credits_usd": 0.0, "churned_arr_lost_usd": 25320.0, "total_credits_usd": 0.0, "downtime_rank": 10}, {"node_id": "NOD-107", "node_name": "MET-OLT-07", "circle": "Metro North", "hardware_gen": "XGS-PON-v3", "capacity_util_pct": 50.2, "is_hotspot_design": 0, "monthly_opex_usd": 2116.87, "incidents": 44, "sla_breaches": 5, "downtime_hrs": 36.5, "subscribers": 264, "churn_pct": 7.2, "dup_credit_leak_usd": 0.0, "sla_auto_credits_usd": 0.0, "churned_arr_lost_usd": 24492.0, "total_credits_usd": 0.0, "downtime_rank": 11}, {"node_id": "NOD-136", "node_name": "SOU-OLT-36", "circle": "South Fiber", "hardware_gen": "GPON-v2", "capacity_util_pct": 59.6, "is_hotspot_design": 0, "monthly_opex_usd": 1988.67, "incidents": 46, "sla_breaches": 1, "downtime_hrs": 36.5, "subscribers": 268, "churn_pct": 8.58, "dup_credit_leak_usd": 0.0, "sla_auto_credits_usd": 0.0, "churned_arr_lost_usd": 24684.0, "total_credits_usd": 0.0, "downtime_rank": 12}, {"node_id": "NOD-120", "node_name": "MET-OLT-20", "circle": "Metro South", "hardware_gen": "GPON-v2", "capacity_util_pct": 55.8, "is_hotspot_design": 0, "monthly_opex_usd": 2745.89, "incidents": 43, "sla_breaches": 4, "downtime_hrs": 36.1, "subscribers": 210, "churn_pct": 10.0, "dup_credit_leak_usd": 0.0, "sla_auto_credits_usd": 0.0, "churned_arr_lost_usd": 20268.0, "total_credits_usd": 0.0, "downtime_rank": 13}, {"node_id": "NOD-105", "node_name": "EAS-OLT-05", "circle": "East Corridor", "hardware_gen": "GPON-v2", "capacity_util_pct": 71.1, "is_hotspot_design": 0, "monthly_opex_usd": 2853.82, "incidents": 43, "sla_breaches": 1, "downtime_hrs": 34.2, "subscribers": 273, "churn_pct": 13.19, "dup_credit_leak_usd": 0.0, "sla_auto_credits_usd": 0.0, "churned_arr_lost_usd": 34488.0, "total_credits_usd": 0.0, "downtime_rank": 14}, {"node_id": "NOD-141", "node_name": "EAS-OLT-41", "circle": "East Corridor", "hardware_gen": "XGS-PON-v3", "capacity_util_pct": 42.6, "is_hotspot_design": 0, "monthly_opex_usd": 1845.81, "incidents": 45, "sla_breaches": 2, "downtime_hrs": 33.8, "subscribers": 255, "churn_pct": 10.98, "dup_credit_leak_usd": 0.0, "sla_auto_credits_usd": 0.0, "churned_arr_lost_usd": 28824.0, "total_credits_usd": 0.0, "downtime_rank": 15}], "causes": [{"root_cause": "Backhaul Congestion", "incidents": 722, "sla_breaches": 240, "downtime_hrs": 1436.8}, {"root_cause": "OLT Power Fault", "incidents": 602, "sla_breaches": 220, "downtime_hrs": 1223.3}, {"root_cause": "Fiber Cut", "incidents": 637, "sla_breaches": 108, "downtime_hrs": 781.6}, {"root_cause": "Firmware Bug", "incidents": 482, "sla_breaches": 83, "downtime_hrs": 595.8}], "plans": [{"plan_id": "PLN-201", "plan_name": "SME Dedicated", "segment": "SME", "subscribers": 1230, "arpu_usd": 179.0, "churn_pct": 10.16, "net_collected_usd": 885202.81, "churned_arr_lost_usd": 268500.0}, {"plan_id": "PLN-102", "plan_name": "Home Fiber 300", "segment": "Consumer", "subscribers": 3857, "arpu_usd": 59.0, "churn_pct": 9.36, "net_collected_usd": 939520.8, "churned_arr_lost_usd": 255588.0}, {"plan_id": "PLN-301", "plan_name": "Enterprise DIA", "segment": "Enterprise", "subscribers": 622, "arpu_usd": 499.0, "churn_pct": 6.75, "net_collected_usd": 1286327.93, "churned_arr_lost_usd": 251496.0}, {"plan_id": "PLN-103", "plan_name": "Gigabit Pro", "segment": "Consumer", "subscribers": 1928, "arpu_usd": 89.0, "churn_pct": 10.11, "net_collected_usd": 709020.86, "churned_arr_lost_usd": 208260.0}, {"plan_id": "PLN-101", "plan_name": "Home Fiber 100", "segment": "Consumer", "subscribers": 4363, "arpu_usd": 39.0, "churn_pct": 9.86, "net_collected_usd": 712875.75, "churned_arr_lost_usd": 201240.0}], "business_case": {"solutions": [{"id": "sol_1", "name": "Billing Trigger Sync (Order -> ONT_Provisioned)", "capex_usd": 85000.0, "opex_annual_usd": 12000.0, "gross_annual_benefit_usd": 290732.97, "net_annual_benefit_usd": 278732.97, "payback_months": 3.7, "three_yr_net_value_usd": 751198.91, "three_yr_roi_pct": 883.8}, {"id": "sol_2", "name": "CRM-Billing Credit Lock + Top-8 Node Upgrade", "capex_usd": 240000.0, "opex_annual_usd": 28000.0, "gross_annual_benefit_usd": 156053.55, "net_annual_benefit_usd": 128053.55, "payback_months": 22.5, "three_yr_net_value_usd": 144160.65, "three_yr_roi_pct": 60.1}, {"id": "sol_3", "name": "Qlik Repeat-Ticket Escalation & NOC Alerts", "capex_usd": 45000.0, "opex_annual_usd": 10000.0, "gross_annual_benefit_usd": 45234.0, "net_annual_benefit_usd": 35234.0, "payback_months": 15.3, "three_yr_net_value_usd": 60702.0, "three_yr_roi_pct": 134.9}], "total_capex_usd": 370000.0, "total_annual_opex_usd": 50000.0, "total_gross_annual_benefit_usd": 492020.52, "total_net_annual_benefit_usd": 442020.52, "blended_payback_months": 10.0, "three_yr_net_value_usd": 956061.56, "three_yr_roi_pct": 258.4}};
+    const fmtN = (n) => Math.round(n).toLocaleString("en-US");
+    const fmtUSD = (n) => "$" + Math.round(n).toLocaleString("en-US");
+
+    const DIMS = [
+      { key: "circle", label: "Telecom Circle" },
+      { key: "segment", label: "Customer Segment" },
+      { key: "prov_bucket", label: "Provisioning Bucket" },
+      { key: "node_health", label: "Node Health Tier" },
+      { key: "velocity", label: "Repeat Ticket Risk" },
+    ];
+
+    const state = {};
+    DIMS.forEach(d => state[d.key] = null);
+
+    const uniqueVals = {};
+    DIMS.forEach(d => {
+      uniqueVals[d.key] = [...new Set(DATA.cube.map(r => r[d.key]))].sort();
+    });
+
+    function getFiltered(excludeKey = null) {
+      return DATA.cube.filter(r =>
+        DIMS.every(d => (d.key === excludeKey) || !state[d.key] || r[d.key] === state[d.key])
+      );
+    }
+
+    function renderFilters() {
+      const wrap = document.getElementById("filter-groups");
+      wrap.innerHTML = DIMS.map(d => {
+        const avail = new Set(getFiltered(d.key).map(r => r[d.key]));
+        const pills = uniqueVals[d.key].map(v => {
+          const cls = state[d.key] === v ? "selected" : (avail.has(v) ? "" : "excluded");
+          return `<button class="q-pill ${cls}" data-dim="${d.key}" data-val="${v}">${v}</button>`;
+        }).join("");
+        return `<div><div class="fg-title">${d.label}</div><div class="pills">${pills}</div></div>`;
+      }).join("");
+
+      wrap.querySelectorAll(".q-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const dim = btn.dataset.dim, val = btn.dataset.val;
+          state[dim] = (state[dim] === val) ? null : val;
+          renderAll();
+        });
+      });
+    }
+
+    document.getElementById("clear-filters").addEventListener("click", () => {
+      DIMS.forEach(d => state[d.key] = null);
+      renderAll();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        b.classList.add("active");
+        document.getElementById("tab-" + b.dataset.tab).classList.add("active");
+      });
+    });
+
+    function renderAll() {
+      renderFilters();
+      const rows = getFiltered();
+      const tot = rows.reduce((a, r) => ({
+        subs: a.subs + r.subs,
+        churned: a.churned + r.churned,
+        disputes: a.disputes + r.disputes,
+        active_arr: a.active_arr + r.active_arr,
+        churned_arr: a.churned_arr + r.churned_arr,
+        net_collected: a.net_collected + r.net_collected,
+        overcharge: a.overcharge + r.overcharge,
+        dup_leak: a.dup_leak + r.dup_leak,
+      }), { subs:0, churned:0, disputes:0, active_arr:0, churned_arr:0, net_collected:0, overcharge:0, dup_leak:0 });
+
+      const churnPct = tot.subs ? (100 * tot.churned / tot.subs).toFixed(2) : "0.00";
+      const dispPct = tot.subs ? (100 * tot.disputes / tot.subs).toFixed(2) : "0.00";
+      const leakTot = tot.overcharge + tot.dup_leak;
+
+      document.getElementById("kpi-grid").innerHTML = [
+        { lbl: "Selected Subscribers", val: fmtN(tot.subs), note: `${fmtN(tot.churned)} churned (${churnPct}%)`, cls: "" },
+        { lbl: "Active ARR", val: fmtUSD(tot.active_arr), note: `6-Mo Collected: ${fmtUSD(tot.net_collected)}`, cls: "green" },
+        { lbl: "Churned ARR Lost", val: fmtUSD(tot.churned_arr), note: `Billing Dispute Rate: ${dispPct}%`, cls: "coral" },
+        { lbl: "Billing + Credit Leakage", val: fmtUSD(leakTot), note: `Overcharge ${fmtUSD(tot.overcharge)} | Dup ${fmtUSD(tot.dup_leak)}`, cls: "amber" },
+        { lbl: "3-Yr Program Net Value", val: "+" + fmtUSD(DATA.business_case.three_yr_net_value_usd), note: `${DATA.business_case.three_yr_roi_pct}% ROI (${DATA.business_case.blended_payback_months}m payback)`, cls: "green" },
+      ].map(k => `
+        <div class="kpi ${k.cls}">
+          <div class="kpi-lbl">${k.lbl}</div>
+          <div class="kpi-val">${k.val}</div>
+          <div class="kpi-note">${k.note}</div>
+        </div>`).join("");
+
+      // RC1 Bars
+      const buckets = ["On-Time (<=48h)", "Moderate (49-72h)", "Delayed (>72h)"];
+      document.getElementById("rc1-bars").innerHTML = buckets.map(b => {
+        const subR = rows.filter(r => r.prov_bucket === b);
+        const s = subR.reduce((x, r) => x + r.subs, 0);
+        const d = subR.reduce((x, r) => x + r.disputes, 0);
+        const c = subR.reduce((x, r) => x + r.churned, 0);
+        const dPct = s ? (100 * d / s) : 0;
+        const cPct = s ? (100 * c / s) : 0;
+        return `
+          <div class="bar-row">
+            <div class="bar-meta"><span>${b} (n=${fmtN(s)})</span><span>Dispute: <strong>${dPct.toFixed(1)}%</strong> &bull; Churn: <strong>${cPct.toFixed(1)}%</strong></span></div>
+            <div class="track"><div class="fill" style="width:${Math.min(100, dPct).toFixed(1)}%; background:${b.includes('Delayed') ? 'var(--coral)' : 'var(--teal)'};"></div></div>
+          </div>`;
+      }).join("");
+
+      // Circle Scorecard
+      const cMap = {};
+      rows.forEach(r => {
+        if (!cMap[r.circle]) cMap[r.circle] = { circle: r.circle, subs:0, churned:0, collected:0, leak:0 };
+        cMap[r.circle].subs += r.subs;
+        cMap[r.circle].churned += r.churned;
+        cMap[r.circle].collected += r.net_collected;
+        cMap[r.circle].leak += r.dup_leak;
+      });
+      const cArr = Object.values(cMap).sort((a,b) => (b.churned/(b.subs||1)) - (a.churned/(a.subs||1)));
+      document.getElementById("circle-table").innerHTML = `
+        <thead><tr><th>Circle</th><th class="num">Subs</th><th class="num">Churn %</th><th class="num">Collected</th><th class="num">Dup Leak</th></tr></thead>
+        <tbody>${cArr.map(c => `
+          <tr>
+            <td><strong>${c.circle}</strong></td>
+            <td class="num">${fmtN(c.subs)}</td>
+            <td class="num"><strong>${(100*c.churned/(c.subs||1)).toFixed(2)}%</strong></td>
+            <td class="num">${fmtUSD(c.collected)}</td>
+            <td class="num">${fmtUSD(c.leak)}</td>
+          </tr>`).join("")}</tbody>`;
+
+      // Plan Table (dynamic from selection!)
+      const pMap = {};
+      rows.forEach(r => {
+        if (!pMap[r.segment]) pMap[r.segment] = { seg: r.segment, subs:0, churned:0, active:0, lost:0 };
+        pMap[r.segment].subs += r.subs;
+        pMap[r.segment].churned += r.churned;
+        pMap[r.segment].active += r.active_arr;
+        pMap[r.segment].lost += r.churned_arr;
+      });
+      document.getElementById("plan-table").innerHTML = `
+        <thead><tr><th>Customer Segment</th><th class="num">Subscribers</th><th class="num">Churned</th><th class="num">Churn %</th><th class="num">Active ARR</th><th class="num">Churned ARR Lost</th></tr></thead>
+        <tbody>${Object.values(pMap).sort((a,b)=>b.lost-a.lost).map(p => `
+          <tr>
+            <td><strong>${p.seg}</strong></td>
+            <td class="num">${fmtN(p.subs)}</td>
+            <td class="num">${fmtN(p.churned)}</td>
+            <td class="num">${(100*p.churned/(p.subs||1)).toFixed(2)}%</td>
+            <td class="num">${fmtUSD(p.active)}</td>
+            <td class="num"><strong>${fmtUSD(p.lost)}</strong></td>
+          </tr>`).join("")}</tbody>`;
+    }
+
+    // Static Node & Root Cause & Business Case Tables
+    document.getElementById("node-table").innerHTML = `
+      <thead><tr><th>Rank</th><th>Node</th><th>Circle</th><th class="num">Downtime</th><th class="num">SLA Breaches</th><th class="num">Churn %</th><th class="num">Credits</th><th>Tier</th></tr></thead>
+      <tbody>${DATA.nodes.map(n => `
+        <tr>
+          <td>#${n.downtime_rank}</td>
+          <td><strong>${n.node_name}</strong></td>
+          <td>${n.circle}</td>
+          <td class="num">${n.downtime_hrs}h</td>
+          <td class="num">${n.sla_breaches}</td>
+          <td class="num">${n.churn_pct}%</td>
+          <td class="num">${fmtUSD(n.total_credits_usd)}</td>
+          <td><span class="tag ${n.is_hotspot_design ? 'hot' : 'ok'}">${n.is_hotspot_design ? 'Hotspot' : 'Healthy'}</span></td>
+        </tr>`).join("")}</tbody>`;
+
+    const maxD = Math.max(...DATA.causes.map(c => c.downtime_hrs));
+    document.getElementById("cause-bars").innerHTML = DATA.causes.map(c => `
+      <div class="bar-row">
+        <div class="bar-meta"><span>${c.root_cause}</span><span>${c.downtime_hrs} hrs (${c.sla_breaches} SLA breaches)</span></div>
+        <div class="track"><div class="fill" style="width:${(100*c.downtime_hrs/maxD).toFixed(1)}%; background:var(--blue);"></div></div>
+      </div>`).join("");
+
+    document.getElementById("bc-table").innerHTML = `
+      <thead><tr><th>Proposed Systems Solution</th><th class="num">1-Time CapEx</th><th class="num">Annual OpEx</th><th class="num">Net Annual Benefit</th><th class="num">Payback</th><th class="num">3-Yr Net Value</th><th class="num">3-Yr ROI</th></tr></thead>
+      <tbody>${DATA.business_case.solutions.map(s => `
+        <tr>
+          <td><strong>${s.name}</strong></td>
+          <td class="num">${fmtUSD(s.capex_usd)}</td>
+          <td class="num">${fmtUSD(s.opex_annual_usd)}</td>
+          <td class="num"><strong>${fmtUSD(s.net_annual_benefit_usd)}</strong></td>
+          <td class="num">${s.payback_months} mo</td>
+          <td class="num" style="color:var(--qlik); font-weight:800;">+${fmtUSD(s.three_yr_net_value_usd)}</td>
+          <td class="num"><strong>${s.three_yr_roi_pct}%</strong></td>
+        </tr>`).join("")}</tbody>`;
+
+    function updateSim() {
+      const real = parseFloat(document.getElementById("sl-real").value) / 100.0;
+      const capxM = parseFloat(document.getElementById("sl-capx").value);
+      document.getElementById("lbl-real").textContent = Math.round(real * 100) + "%";
+      document.getElementById("lbl-capx").textContent = capxM.toFixed(2) + "x";
+
+      const capex = DATA.business_case.total_capex_usd * capxM;
+      const opex = DATA.business_case.total_annual_opex_usd;
+      const gross = DATA.business_case.total_gross_annual_benefit_usd * real;
+      const netAnn = gross - opex;
+      const threeYr = (3 * netAnn) - capex;
+      const payback = netAnn > 0 ? (capex / (netAnn / 12)).toFixed(1) : "N/A";
+      const roi = (100 * threeYr / capex).toFixed(1);
+
+      document.getElementById("sim-out").innerHTML = `
+        <div class="kpi"><div class="kpi-lbl">Adjusted CapEx</div><div class="kpi-val">${fmtUSD(capex)}</div></div>
+        <div class="kpi green"><div class="kpi-lbl">Net Annual Benefit</div><div class="kpi-val">${fmtUSD(netAnn)}</div></div>
+        <div class="kpi green"><div class="kpi-lbl">3-Yr Net Value</div><div class="kpi-val" style="color:var(--qlik);">+${fmtUSD(threeYr)}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Payback / 3-Yr ROI</div><div class="kpi-val">${payback}m / ${roi}%</div></div>`;
+    }
+    document.getElementById("sl-real").addEventListener("input", updateSim);
+    document.getElementById("sl-capx").addEventListener("input", updateSim);
+    updateSim();
+    renderAll();
+  </script>
+</body>
+</html>

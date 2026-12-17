@@ -1,0 +1,165 @@
+// =============================================================================
+// 01_qlik_load_script.qvs
+// QlikView / Qlik Sense Associative Star-Schema Load Script
+// Project: Telecom / ISP Billing Leakage, Network SLA & Churn Root-Cause Analytics
+// Best Practices Applied:
+//   - Zero synthetic keys & zero circular references (canonical link table / clean keys)
+//   - Mapping Load + ApplyMap for dimension lookups
+//   - AutoNumber() for high-cardinality composite keys
+//   - Master Calendar derived from transaction date range
+// =============================================================================
+
+SET ThousandSep=',';
+SET DecimalSep='.';
+SET MoneyThousandSep=',';
+SET MoneyDecimalSep='.';
+SET MoneyFormat='$#,##0.00;-$#,##0.00';
+SET TimeFormat='hh:mm:ss TT';
+SET DateFormat='YYYY-MM-DD';
+SET TimestampFormat='YYYY-MM-DD hh:mm:ss';
+SET FirstWeekDay=6;
+
+// Set data connection folder (Qlik Sense lib:// or QlikView relative path)
+SET vDataPath = 'lib://TelecomOpsData/processed/';
+
+// -----------------------------------------------------------------------------
+// 1. Mapping Tables (Pre-loaded in RAM, automatically dropped after script run)
+// -----------------------------------------------------------------------------
+Map_PlanName:
+MAPPING LOAD
+    plan_id,
+    plan_name
+FROM [$(vDataPath)dim_plans.csv] (txt, utf8, embedded labels, delimiter is ',', msq);
+
+Map_NodeCircle:
+MAPPING LOAD
+    node_id,
+    circle
+FROM [$(vDataPath)dim_nodes.csv] (txt, utf8, embedded labels, delimiter is ',', msq);
+
+// -----------------------------------------------------------------------------
+// 2. Dimension Tables
+// -----------------------------------------------------------------------------
+Dim_Plans:
+LOAD
+    plan_id                                     AS %PlanKey,
+    plan_name                                   AS Plan_Name,
+    segment                                     AS Customer_Segment,
+    Num(arpu_usd)                               AS Plan_ARPU_USD,
+    Num(gross_margin)                           AS Plan_Gross_Margin,
+    Num(target_prov_hrs)                        AS Target_Provisioning_Hrs,
+    Num(sla_uptime_pct)                         AS Target_SLA_Uptime_Pct
+FROM [$(vDataPath)dim_plans.csv] (txt, utf8, embedded labels, delimiter is ',', msq);
+
+Dim_Nodes:
+LOAD
+    node_id                                     AS %NodeKey,
+    node_name                                   AS Node_Name,
+    circle                                      AS Telecom_Circle,
+    hardware_gen                                AS Hardware_Gen,
+    Num(capacity_util_pct)                      AS Node_Capacity_Util_Pct,
+    If(is_hotspot_design = 1, 'Hotspot Node', 'Healthy Node') AS Node_Health_Tier,
+    Num(monthly_opex_usd)                       AS Node_Monthly_Opex_USD
+FROM [$(vDataPath)dim_nodes.csv] (txt, utf8, embedded labels, delimiter is ',', msq);
+
+// -----------------------------------------------------------------------------
+// 3. Central Subscriber Hub & Operational Mart
+//    Note: Avoid circular loops by dropping redundant Circle/Node fields from child
+//    facts and keeping %NodeKey / %PlanKey anchored cleanly on Subscribers.
+// -----------------------------------------------------------------------------
+Subscribers:
+LOAD
+    subscriber_id                               AS %SubscriberKey,
+    plan_id                                     AS %PlanKey,
+    node_id                                     AS %NodeKey,
+    Date(Floor(Timestamp#(order_date, 'YYYY-MM-DD hh:mm:ss'))) AS %DateKey,
+    Date(Floor(Timestamp#(order_date, 'YYYY-MM-DD hh:mm:ss'))) AS Order_Date,
+    Date(Floor(Timestamp#(activation_date, 'YYYY-MM-DD hh:mm:ss'))) AS Activation_Date,
+    Date(Floor(Timestamp#(billing_start_date, 'YYYY-MM-DD hh:mm:ss'))) AS Billing_Start_Date,
+    Num(provisioning_delay_hrs)                 AS Provisioning_Delay_Hrs,
+    Dual(
+        If(provisioning_delay_hrs <= 48, 'On-Time (<=48h)',
+            If(provisioning_delay_hrs <= 72, 'Moderate (49-72h)', 'Delayed (>72h)')),
+        If(provisioning_delay_hrs <= 48, 1, If(provisioning_delay_hrs <= 72, 2, 3))
+    )                                           AS Provisioning_Bucket,
+    If(has_billing_sync_bug = 1, 'Premature Billing Bug', 'Normal Billing') AS Billing_Trigger_Flag,
+    If(repeat_p1p2_30d_flag = 1, 'Repeat P1/P2 (<=30d)', 'Normal Velocity') AS Repeat_Ticket_Risk_Flag,
+    status                                      AS Account_Status,
+    Num(is_churned)                             AS Is_Churned_Flag,
+    Coalesce(churn_reason, 'Active')            AS Churn_Reason,
+    Num(arpu_usd)                               AS Subscriber_ARPU_USD,
+    Num(annualized_arr_usd)                     AS Active_ARR_USD,
+    Num(churned_arr_lost_usd)                   AS Churned_ARR_Lost_USD
+FROM [$(vDataPath)subscriber_ops_mart.csv] (txt, utf8, embedded labels, delimiter is ',', msq);
+
+// -----------------------------------------------------------------------------
+// 4. Child Fact Tables (Linked via %SubscriberKey or %NodeKey — zero synthetic keys)
+// -----------------------------------------------------------------------------
+Support_Tickets:
+LOAD
+    ticket_id                                   AS Ticket_ID,
+    subscriber_id                               AS %SubscriberKey,
+    Date(Floor(Timestamp#(created_at, 'YYYY-MM-DD hh:mm:ss'))) AS Ticket_Created_Date,
+    category                                    AS Ticket_Category,
+    priority                                    AS Ticket_Priority,
+    Num(resolution_hrs)                         AS Ticket_Resolution_Hrs,
+    Num(sla_breach_flag)                        AS Ticket_SLA_Breach_Flag,
+    Num(agent_credit_issued_usd)                AS Agent_Credit_Issued_USD,
+    Num(handling_cost_usd)                      AS Ticket_Handling_Cost_USD
+FROM [$(vDataPath)support_tickets_clean.csv] (txt, utf8, embedded labels, delimiter is ',', msq);
+
+Billing_Ledger:
+LOAD
+    AutoNumber(subscriber_id & '|' & billing_month) AS %BillingRowKey,
+    invoice_id                                  AS Invoice_ID,
+    subscriber_id                               AS %SubscriberKey,
+    billing_month                               AS Billing_Month,
+    Num(MonthStart(Date#(billing_month, 'YYYY-MM'))) AS Billing_Month_Num,
+    Num(billed_amount_usd)                      AS Billed_Amount_USD,
+    Num(premature_overcharge_usd)               AS Premature_Overcharge_USD,
+    Num(sla_auto_credit_usd)                    AS SLA_Auto_Credit_USD,
+    Num(duplicate_credit_leak_usd)              AS Duplicate_Credit_Leak_USD,
+    Num(total_credit_note_usd)                  AS Total_Credit_Note_USD,
+    Num(net_collected_usd)                      AS Net_Collected_USD,
+    payment_status                              AS Payment_Status
+FROM [$(vDataPath)billing_ledger_clean.csv] (txt, utf8, embedded labels, delimiter is ',', msq);
+
+Network_Incidents:
+LOAD
+    incident_id                                 AS Incident_ID,
+    node_id                                     AS %NodeKey,
+    severity                                    AS Incident_Severity,
+    root_cause                                  AS Incident_Root_Cause,
+    Date(Floor(Timestamp#(outage_start, 'YYYY-MM-DD hh:mm:ss'))) AS Incident_Date,
+    Num(downtime_mins)                          AS Downtime_Mins,
+    Num(sla_breached_flag)                      AS Incident_SLA_Breached_Flag
+FROM [$(vDataPath)network_incidents_clean.csv] (txt, utf8, embedded labels, delimiter is ',', msq);
+
+// -----------------------------------------------------------------------------
+// 5. Master Calendar (Anchored to Subscribers.%DateKey)
+// -----------------------------------------------------------------------------
+Temp_DateBounds:
+LOAD
+    Min(%DateKey) AS MinDate,
+    Max(%DateKey) AS MaxDate
+RESIDENT Subscribers;
+
+LET vMinDate = Peek('MinDate', 0, 'Temp_DateBounds');
+LET vMaxDate = Peek('MaxDate', 0, 'Temp_DateBounds');
+DROP TABLE Temp_DateBounds;
+
+Master_Calendar:
+LOAD
+    TempDate                                    AS %DateKey,
+    Date(TempDate)                              AS Calendar_Date,
+    Year(TempDate)                              AS Order_Year,
+    'Q' & Ceil(Month(TempDate) / 3)             AS Order_Quarter,
+    Date(MonthStart(TempDate), 'YYYY-MM')       AS Order_YearMonth,
+    (Year(TempDate) * 12) + Month(TempDate)     AS MonthID,
+    Month(TempDate)                             AS Order_Month_Name,
+    Week(TempDate)                              AS Order_Week
+;
+LOAD
+    $(vMinDate) + IterNo() - 1                  AS TempDate
+AUTOGENERATE 1
+WHILE $(vMinDate) + IterNo() - 1 <= $(vMaxDate);

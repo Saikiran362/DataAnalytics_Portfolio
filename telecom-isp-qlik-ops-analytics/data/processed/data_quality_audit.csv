@@ -1,0 +1,16 @@
+table,rule,rows_affected,action
+subscribers,Raw subscriber rows,12405,Baseline
+subscribers,Duplicate subscriber_id (order retries),145,Dropped
+subscribers,Internal NOC test accounts,260,Filtered out
+subscribers,Final clean subscribers,12000,Retained
+network_incidents,Raw incident alerts,2623,Baseline
+network_incidents,SNMP duplicate bursts (<=120s),180,Deduplicated
+network_incidents,Final clean incidents,2443,Retained
+support_tickets,Raw CRM tickets,6377,Baseline
+support_tickets,Test-account / orphan tickets,110,Filtered out
+support_tickets,Duplicate CRM ticket escalations,493,Deduplicated
+support_tickets,Final clean tickets,5774,Retained
+billing_ledger,Raw ledger entries,51844,Baseline
+billing_ledger,Test-account ledger rows,150,Filtered out
+billing_ledger,Duplicate payment-retry invoices,460,Deduplicated
+billing_ledger,Final clean invoices,51234,Retained

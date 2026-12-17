@@ -1,0 +1,4 @@
+prov_bucket,subscribers,billing_bug_pct,dispute_pct,churn_pct,avg_overcharge_usd,churned_arr_lost_usd
+1. On-Time (<=48h),6590,0.0,9.83,7.57,0.0,479532.0
+2. Moderate (49-72h),2777,0.0,10.55,7.6,0.0,217308.0
+3. Delayed (>72h),2633,89.06,53.78,16.82,16.25,488244.0

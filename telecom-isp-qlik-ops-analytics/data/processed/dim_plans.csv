@@ -1,0 +1,6 @@
+plan_id,plan_name,segment,arpu_usd,gross_margin,target_prov_hrs,sla_uptime_pct
+PLN-101,Home Fiber 100,Consumer,39.0,0.72,48,99.0
+PLN-102,Home Fiber 300,Consumer,59.0,0.75,48,99.5
+PLN-103,Gigabit Pro,Consumer,89.0,0.78,48,99.7
+PLN-201,SME Dedicated,SME,179.0,0.81,72,99.9
+PLN-301,Enterprise DIA,Enterprise,499.0,0.84,72,99.95

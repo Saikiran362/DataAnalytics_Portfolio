@@ -36,6 +36,21 @@ A curated portfolio of end-to-end data analytics, product growth, business intel
 
 ---
 
+### 3. [Telecom / ISP Billing Leakage, Network SLA & Churn Root-Cause Analytics](telecom-isp-qlik-ops-analytics/)
+*Business, Financial & Operations Systems RCA | Complex SQL (`JOIN`, `RANK`, `ROW_NUMBER`, `LAG`) & QlikView / Qlik Sense BI*
+
+🔗 **[Launch Live Qlik Associative Dashboard](https://saikiran362.github.io/DataAnalytics_Portfolio/telecom-isp-qlik-ops-analytics/dashboard/)**
+
+- **Business Objective:** Integrate Order Management, Network Operations, CRM Support, and Billing feeds (**12,000** clean subscribers, **48** OLT nodes, **51,234** invoices) to diagnose systems defects driving billing leakage and churn, architect a zero-synthetic-key **Qlik Associative Star Schema**, and quantify a **3-Year Business Case**.
+- **Key Deliverables:**
+  - **Detailed Documentation & Interview PDF:** [`Telecom_ISP_Project_Documentation_and_Interview_Guide.pdf`](telecom-isp-qlik-ops-analytics/deliverables/Telecom_ISP_Project_Documentation_and_Interview_Guide.pdf) | [`docs/PROJECT_DOCUMENTATION.md`](telecom-isp-qlik-ops-analytics/docs/PROJECT_DOCUMENTATION.md)
+  - **Qlik Ecosystem Package:** [`01_qlik_load_script.qvs`](telecom-isp-qlik-ops-analytics/qlik/01_qlik_load_script.qvs) & [`02_qlik_set_analysis_and_report_spec.md`](telecom-isp-qlik-ops-analytics/qlik/02_qlik_set_analysis_and_report_spec.md)
+  - **Excel Business Case & Executive Deck:** [`Telecom_ISP_Business_Case_and_RCA_Model.xlsx`](telecom-isp-qlik-ops-analytics/deliverables/Telecom_ISP_Business_Case_and_RCA_Model.xlsx) | [`Telecom_ISP_Systems_RCA_Deck.pptx`](telecom-isp-qlik-ops-analytics/deliverables/Telecom_ISP_Systems_RCA_Deck.pptx)
+  - **Qlik-Style Associative Dashboard & SQL Suite:** [Live Web App](https://saikiran362.github.io/DataAnalytics_Portfolio/telecom-isp-qlik-ops-analytics/dashboard/) | [`sql/02_telecom_rca_queries.sql`](telecom-isp-qlik-ops-analytics/sql/02_telecom_rca_queries.sql)
+- **Key Findings:** Order-Date billing bug on `>72h` delayed installs drives **5.47x** more billing disputes (`53.78%` vs. `9.83%`) and **2.22x** churn; Top **8** nodes (`16.7%`) drive **72.88%** of downtime and **100%** of duplicate credit leakage; Repeat P1/P2 tickets (`<=30d`) churn at **32.11%** (**3.76x**). Fixing all 3 systems defects yields **\$442,021/yr** net benefit (**10.0-mo payback**, **258.4% 3-Yr ROI**).
+
+---
+
 ## Tech Stack Across Portfolio
-- **Analytics & Modeling:** Python (`pandas`, `numpy`, `scipy`, `matplotlib`, `seaborn`), SQL (`SQLite` / `DuckDB`), Jupyter
+- **Analytics & Modeling:** Python (`pandas`, `numpy`, `scipy`, `matplotlib`, `seaborn`), SQL (`SQLite` / `DuckDB`), QlikView / Qlik Sense (`.qvs`, Set Analysis), Jupyter
 - **Consulting & BI Deliverables:** Microsoft Excel (`.xlsx` formula models & sensitivity tables), PowerPoint (`.pptx`), Interactive HTML/SVG Dashboards

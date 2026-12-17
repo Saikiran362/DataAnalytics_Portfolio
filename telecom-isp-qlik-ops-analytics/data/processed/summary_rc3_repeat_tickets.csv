@@ -1,0 +1,3 @@
+velocity_bucket,subscribers,churned,churn_pct,avg_arpu_usd,churned_arr_lost_usd
+Repeat P1/P2 (<=30d),545,175,32.11,88.41,150780.0
+Single / No P1-P2 Burst,11455,978,8.54,91.81,1034304.0

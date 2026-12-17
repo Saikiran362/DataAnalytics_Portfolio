@@ -1,0 +1,6 @@
+plan_id,plan_name,segment,subscribers,arpu_usd,churn_pct,net_collected_usd,churned_arr_lost_usd
+PLN-201,SME Dedicated,SME,1230,179.0,10.16,885202.81,268500.0
+PLN-102,Home Fiber 300,Consumer,3857,59.0,9.36,939520.8,255588.0
+PLN-301,Enterprise DIA,Enterprise,622,499.0,6.75,1286327.93,251496.0
+PLN-103,Gigabit Pro,Consumer,1928,89.0,10.11,709020.86,208260.0
+PLN-101,Home Fiber 100,Consumer,4363,39.0,9.86,712875.75,201240.0
